@@ -1,5 +1,9 @@
 package net.acnotaname.armored;
 
+import net.acnotaname.armored.block.ArmoredBlocks;
+import net.acnotaname.armored.item.ArmoredCreativeModeTabs;
+import net.acnotaname.armored.item.ArmoredItems;
+import net.neoforged.neoforge.registries.datamaps.builtin.NeoForgeDataMaps;
 import org.slf4j.Logger;
 
 import com.mojang.logging.LogUtils;
@@ -42,6 +46,11 @@ public class CreateArmored
         modEventBus.addListener(this::commonSetup);
 
         NeoForge.EVENT_BUS.register(this);
+
+        ArmoredCreativeModeTabs.register(modEventBus);
+
+        ArmoredItems.register(modEventBus);
+        ArmoredBlocks.register(modEventBus);
 
         modEventBus.addListener(this::addCreative);
 

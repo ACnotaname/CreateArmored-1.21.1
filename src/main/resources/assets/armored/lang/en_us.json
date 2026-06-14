@@ -1,0 +1,13 @@
+{
+  "itemGroup.armored": "Create: Armored Tab",
+  "block.armored.example_block": "Example Block",
+  "item.armored.example_item": "Example Item",
+
+  "armored.configuration.title": "Create: Armored Configs",
+  "armored.configuration.section.armored.common.toml": "Create: Armored Configs",
+  "armored.configuration.section.armored.common.toml.title": "Create: Armored Configs",
+  "armored.configuration.items": "Item List",
+  "armored.configuration.logDirtBlock": "Log Dirt Block",
+  "armored.configuration.magicNumberIntroduction": "Magic Number Text",
+  "armored.configuration.magicNumber": "Magic Number"
+}
