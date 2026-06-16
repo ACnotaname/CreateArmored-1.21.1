@@ -1,15 +1,34 @@
 package net.acnotaname.armored.item;
 
+import com.simibubi.create.content.processing.sequenced.SequencedAssemblyItem;
+import com.tterrag.registrate.providers.RegistrateRecipeProvider;
+import com.tterrag.registrate.util.entry.ItemEntry;
+import dev.propulsionteam.propulsionsimulated.registries.PropulsionItems;
+import dev.simulated_team.simulated.registrate.SimulatedRegistrate;
+import dev.simulated_team.simulated.registrate.simulated_tab.CreativeTabItemTransforms;
 import net.acnotaname.armored.CreateArmored;
-import net.neoforged.bus.api.IEventBus;
-import net.neoforged.neoforge.registries.DeferredRegister;
+import net.minecraft.data.recipes.RecipeCategory;
+import net.minecraft.data.recipes.ShapedRecipeBuilder;
+import net.minecraft.world.item.Item;
 
 public class ArmoredItems
 {
-    public static final DeferredRegister.Items ITEMS = DeferredRegister.createItems(CreateArmored.MODID);
+    private static final SimulatedRegistrate REGISTRATE = CreateArmored.getRegistrate();
 
-    public static void register(IEventBus eventBus)
+    public static final ItemEntry<SequencedAssemblyItem> UNPROCESSED_FIBERGLASS = REGISTRATE.item("unprocessed_fiberglass", SequencedAssemblyItem::new).defaultLang()
+            .transform(CreativeTabItemTransforms.VisibilityType.INVISIBLE.applyItem()).register();
+    public static final ItemEntry<Item> FIBERGLASS = REGISTRATE.item("fiberglass", Item::new).defaultLang().register();
+
+    public static final ItemEntry<Item> CORALINE_AMETHYST = REGISTRATE.item("coraline_amethyst", Item::new).defaultLang().register();
+    public static final ItemEntry<Item> POLISHED_CORALINE_AMETHYST = REGISTRATE.item("polished_coraline_amethyst", Item::new).defaultLang().register();
+    public static final ItemEntry<Item> AFOCAL_PRISM = REGISTRATE.item("afocal_prism", Item::new).defaultLang().recipe((c, p) -> ShapedRecipeBuilder.shaped(RecipeCategory.MISC, c.get())
+            .pattern("0")
+            .pattern("_")
+            .define('0', POLISHED_CORALINE_AMETHYST).define('_', PropulsionItems.PLATINUM_SHEET.get())
+            .unlockedBy("has_ingredient", RegistrateRecipeProvider.has(POLISHED_CORALINE_AMETHYST)).save(p)).register();
+
+    public static void register()
     {
-        ITEMS.register(eventBus);
+        //
     }
 }

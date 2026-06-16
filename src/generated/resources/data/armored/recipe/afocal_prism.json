@@ -1,0 +1,20 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "0": {
+      "item": "armored:polished_coraline_amethyst"
+    },
+    "_": {
+      "item": "createpropulsion:platinum_sheet"
+    }
+  },
+  "pattern": [
+    "0",
+    "_"
+  ],
+  "result": {
+    "count": 1,
+    "id": "armored:afocal_prism"
+  }
+}

@@ -1,0 +1,18 @@
+{
+  "type": "create:mixing",
+  "ingredients": [
+    {
+      "item": "minecraft:amethyst_shard"
+    },
+    {
+      "type": "neoforge:single",
+      "amount": 1000,
+      "fluid": "createpropulsion:coral"
+    }
+  ],
+  "results": [
+    {
+      "id": "armored:coraline_amethyst"
+    }
+  ]
+}

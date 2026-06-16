@@ -1,0 +1,13 @@
+{
+  "type": "create:sandpaper_polishing",
+  "ingredients": [
+    {
+      "item": "armored:coraline_amethyst"
+    }
+  ],
+  "results": [
+    {
+      "id": "armored:polished_coraline_amethyst"
+    }
+  ]
+}

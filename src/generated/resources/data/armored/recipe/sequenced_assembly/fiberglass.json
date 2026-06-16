@@ -1,0 +1,95 @@
+{
+  "type": "create:sequenced_assembly",
+  "ingredient": {
+    "tag": "c:sands"
+  },
+  "results": [
+    {
+      "chance": 100.0,
+      "id": "armored:fiberglass"
+    }
+  ],
+  "sequence": [
+    {
+      "type": "create:filling",
+      "ingredients": [
+        {
+          "item": "armored:unprocessed_fiberglass"
+        },
+        {
+          "type": "neoforge:tag",
+          "amount": 100,
+          "tag": "c:lava"
+        }
+      ],
+      "results": [
+        {
+          "id": "armored:unprocessed_fiberglass"
+        }
+      ]
+    },
+    {
+      "type": "create:deploying",
+      "ingredients": [
+        {
+          "item": "armored:unprocessed_fiberglass"
+        },
+        {
+          "item": "minecraft:iron_bars"
+        }
+      ],
+      "results": [
+        {
+          "id": "armored:unprocessed_fiberglass"
+        }
+      ]
+    },
+    {
+      "type": "create:pressing",
+      "ingredients": [
+        {
+          "item": "armored:unprocessed_fiberglass"
+        }
+      ],
+      "results": [
+        {
+          "id": "armored:unprocessed_fiberglass"
+        }
+      ]
+    },
+    {
+      "type": "create:filling",
+      "ingredients": [
+        {
+          "item": "armored:unprocessed_fiberglass"
+        },
+        {
+          "type": "neoforge:tag",
+          "amount": 1000,
+          "tag": "c:water"
+        }
+      ],
+      "results": [
+        {
+          "id": "armored:unprocessed_fiberglass"
+        }
+      ]
+    },
+    {
+      "type": "create:cutting",
+      "ingredients": [
+        {
+          "item": "armored:unprocessed_fiberglass"
+        }
+      ],
+      "results": [
+        {
+          "id": "armored:unprocessed_fiberglass"
+        }
+      ]
+    }
+  ],
+  "transitional_item": {
+    "id": "armored:unprocessed_fiberglass"
+  }
+}

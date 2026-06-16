@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "0": {
+      "item": "minecraft:redstone"
+    },
+    "|": {
+      "item": "armored:fiberglass"
+    }
+  },
+  "pattern": [
+    "|||",
+    "|0|",
+    "|||"
+  ],
+  "result": {
+    "count": 1,
+    "id": "armored:fiber_optics"
+  }
+}

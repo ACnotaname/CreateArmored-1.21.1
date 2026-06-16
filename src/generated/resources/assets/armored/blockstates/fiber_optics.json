@@ -1,0 +1,17 @@
+{
+  "variants": {
+    "axis=x": {
+      "model": "armored:block/fiber_optics",
+      "x": 90,
+      "y": 90
+    },
+    "axis=y": {
+      "model": "armored:block/fiber_optics"
+    },
+    "axis=z": {
+      "model": "armored:block/fiber_optics",
+      "x": 90,
+      "y": 180
+    }
+  }
+}
