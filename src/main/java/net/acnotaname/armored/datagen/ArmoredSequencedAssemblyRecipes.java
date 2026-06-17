@@ -6,7 +6,7 @@ import com.simibubi.create.content.kinetics.deployer.DeployerApplicationRecipe;
 import com.simibubi.create.content.kinetics.press.PressingRecipe;
 import com.simibubi.create.content.kinetics.saw.CuttingRecipe;
 import net.acnotaname.armored.CreateArmored;
-import net.acnotaname.armored.item.ArmoredItems;
+import net.acnotaname.armored.index.ArmoredItems;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.data.PackOutput;
 import net.minecraft.world.level.block.Blocks;

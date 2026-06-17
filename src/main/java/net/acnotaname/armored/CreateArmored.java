@@ -2,11 +2,14 @@ package net.acnotaname.armored;
 
 import com.tterrag.registrate.util.nullness.NonNullSupplier;
 import dev.simulated_team.simulated.registrate.SimulatedRegistrate;
-import net.acnotaname.armored.block.ArmoredBlocks;
+import net.acnotaname.armored.index.ArmoredBlockEntities;
+import net.acnotaname.armored.index.ArmoredBlocks;
 import net.acnotaname.armored.datagen.ArmoredDatagen;
-import net.acnotaname.armored.item.ArmoredItems;
+import net.acnotaname.armored.index.ArmoredEntities;
+import net.acnotaname.armored.index.ArmoredItems;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
+import net.neoforged.fml.event.lifecycle.FMLClientSetupEvent;
 import org.slf4j.Logger;
 
 import com.mojang.logging.LogUtils;
@@ -29,8 +32,8 @@ public class CreateArmored
     public static final String MODID = "armored";
     public static final Logger LOGGER = LogUtils.getLogger();
 
-    private static final NonNullSupplier<SimulatedRegistrate> REGISTRATE = NonNullSupplier.lazy(() ->
-            (SimulatedRegistrate) new SimulatedRegistrate(ResourceLocation.tryBuild(CreateArmored.MODID, CreateArmored.MODID), MODID).defaultCreativeTab((ResourceKey<CreativeModeTab>) null));
+    private static final ResourceLocation SECTION = ResourceLocation.fromNamespaceAndPath(CreateArmored.MODID, CreateArmored.MODID);
+    private static final NonNullSupplier<SimulatedRegistrate> REGISTRATE = NonNullSupplier.lazy(() -> (SimulatedRegistrate) new SimulatedRegistrate(SECTION, MODID).defaultCreativeTab((ResourceKey<CreativeModeTab>) null));
 
     public CreateArmored(IEventBus modEventBus, ModContainer modContainer)
     {
@@ -38,23 +41,19 @@ public class CreateArmored
 
         NeoForge.EVENT_BUS.register(this);
 
+        getRegistrate().registerEventListeners(modEventBus);
+        getRegistrate().addLang("simulated/sections", SECTION, "Armored");
+
         ArmoredItems.register();
         ArmoredBlocks.register();
-
-        modEventBus.addListener(this::addCreative);
+        ArmoredBlockEntities.register();
+        ArmoredEntities.register();
 
         modContainer.registerConfig(ModConfig.Type.COMMON, Config.SPEC);
-
-        getRegistrate().registerEventListeners(modEventBus);
         modEventBus.addListener(ArmoredDatagen::gatherData);
     }
 
     private void commonSetup(FMLCommonSetupEvent event)
-    {
-        //
-    }
-
-    private void addCreative(BuildCreativeModeTabContentsEvent event)
     {
         //
     }

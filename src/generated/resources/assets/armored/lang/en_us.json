@@ -1,6 +1,8 @@
 {
   "block.armored.diffuser": "Diffuser",
   "block.armored.fiber_optics": "Fiber Optics",
+  "block.armored.laser": "Laser",
+  "entity.armored.laser_projectile": "Laser Projectile",
   "item.armored.afocal_prism": "Afocal Prism",
   "item.armored.coraline_amethyst": "Coraline Amethyst",
   "item.armored.fiberglass": "Fiberglass",

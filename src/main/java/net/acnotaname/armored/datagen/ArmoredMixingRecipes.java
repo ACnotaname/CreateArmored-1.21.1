@@ -3,7 +3,7 @@ package net.acnotaname.armored.datagen;
 import com.simibubi.create.api.data.recipe.MixingRecipeGen;
 import dev.propulsionteam.propulsionsimulated.registries.PropulsionFluids;
 import net.acnotaname.armored.CreateArmored;
-import net.acnotaname.armored.item.ArmoredItems;
+import net.acnotaname.armored.index.ArmoredItems;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.data.PackOutput;
 import net.minecraft.world.item.Items;

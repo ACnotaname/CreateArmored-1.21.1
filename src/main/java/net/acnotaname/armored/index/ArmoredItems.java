@@ -1,4 +1,4 @@
-package net.acnotaname.armored.item;
+package net.acnotaname.armored.index;
 
 import com.simibubi.create.content.processing.sequenced.SequencedAssemblyItem;
 import com.tterrag.registrate.providers.RegistrateRecipeProvider;

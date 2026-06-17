@@ -1,5 +1,6 @@
 package net.acnotaname.armored;
 
+import net.acnotaname.armored.index.ArmoredEntities;
 import net.minecraft.client.Minecraft;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
@@ -27,8 +28,6 @@ public class CreateArmoredClient
     @SubscribeEvent
     static void onClientSetup(FMLClientSetupEvent event)
     {
-        // Some client setup code
-        CreateArmored.LOGGER.info("HELLO FROM CLIENT SETUP");
-        CreateArmored.LOGGER.info("MINECRAFT NAME >> {}", Minecraft.getInstance().getUser().getName());
+        //
     }
 }

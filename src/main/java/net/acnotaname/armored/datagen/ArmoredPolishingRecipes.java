@@ -2,10 +2,9 @@ package net.acnotaname.armored.datagen;
 
 import com.simibubi.create.api.data.recipe.PolishingRecipeGen;
 import net.acnotaname.armored.CreateArmored;
-import net.acnotaname.armored.item.ArmoredItems;
+import net.acnotaname.armored.index.ArmoredItems;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.data.PackOutput;
-import org.jetbrains.annotations.NotNull;
 
 import java.util.concurrent.CompletableFuture;
 

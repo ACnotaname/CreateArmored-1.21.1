@@ -1,4 +1,4 @@
-package net.acnotaname.armored.block;
+package net.acnotaname.armored.index;
 
 import com.simibubi.create.AllItems;
 import com.simibubi.create.foundation.data.BlockStateGen;
@@ -8,7 +8,8 @@ import com.tterrag.registrate.util.entry.BlockEntry;
 import dev.propulsionteam.propulsionsimulated.registries.PropulsionItems;
 import dev.simulated_team.simulated.registrate.SimulatedRegistrate;
 import net.acnotaname.armored.CreateArmored;
-import net.acnotaname.armored.item.ArmoredItems;
+import net.acnotaname.armored.content.FiberOpticsBlock;
+import net.acnotaname.armored.content.energies.LaserBlock;
 import net.minecraft.data.recipes.RecipeCategory;
 import net.minecraft.data.recipes.ShapedRecipeBuilder;
 import net.minecraft.resources.ResourceLocation;
@@ -17,6 +18,8 @@ import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockBehaviour;
+import rbasamoyai.createbigcannons.datagen.assets.CBCBuilderTransformers;
+import rbasamoyai.createbigcannons.index.CBCBlockEntities;
 
 public class ArmoredBlocks
 {
@@ -38,6 +41,8 @@ public class ArmoredBlocks
                     .pattern("000")
                     .define('|', AllItems.STURDY_SHEET).define('_', PropulsionItems.PLATINUM_SHEET.get()).define('0', ArmoredItems.AFOCAL_PRISM)
                     .unlockedBy("has_ingredient", RegistrateRecipeProvider.has(ArmoredItems.AFOCAL_PRISM)).save(p)).register();
+
+    public static final BlockEntry<LaserBlock> LASER = REGISTRATE.block("laser", LaserBlock::new).transform(CBCBuilderTransformers.projectile("projectile/he_shell")).register();
 
     public static void register()
     {
