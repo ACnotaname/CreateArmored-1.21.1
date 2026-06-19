@@ -1,0 +1,6 @@
+{
+  "transform_chance": 1,
+  "transforms": [
+    { "transform": { "block": "minecraft:glass" } }
+  ]
+}

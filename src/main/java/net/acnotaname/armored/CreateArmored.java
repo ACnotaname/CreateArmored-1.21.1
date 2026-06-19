@@ -39,7 +39,8 @@ public class CreateArmored
     {
         modEventBus.addListener(this::commonSetup);
 
-        NeoForge.EVENT_BUS.register(this);
+        IEventBus forgeEventBus = NeoForge.EVENT_BUS;
+        forgeEventBus.register(this);
 
         getRegistrate().registerEventListeners(modEventBus);
         getRegistrate().addLang("simulated/sections", SECTION, "Armored");
@@ -51,6 +52,8 @@ public class CreateArmored
 
         modContainer.registerConfig(ModConfig.Type.COMMON, Config.SPEC);
         modEventBus.addListener(ArmoredDatagen::gatherData);
+
+        ArmoredEvents.register(modEventBus, forgeEventBus);
     }
 
     private void commonSetup(FMLCommonSetupEvent event)

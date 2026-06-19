@@ -4,14 +4,12 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
-import net.minecraft.world.level.ExplosionDamageCalculator;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.material.FluidState;
 import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.Nullable;
 import rbasamoyai.createbigcannons.CreateBigCannons;
-import rbasamoyai.createbigcannons.block_hit_effects.BlockImpactTransformationHandler;
 import rbasamoyai.createbigcannons.config.CBCConfigs;
 import rbasamoyai.createbigcannons.multiloader.NetworkPlatform;
 import rbasamoyai.createbigcannons.network.ClientboundCBCExplodePacket;
@@ -23,17 +21,22 @@ import java.util.Set;
 
 public class LaserExplosion extends CustomExplosion.Impl
 {
-    private final Set<BlockPos> changedBlocks;
+    private final Set<BlockPos> changedBlocks = new HashSet<>();
 
-    public LaserExplosion(Level level, @Nullable Entity source, @Nullable DamageSource damageSource, double toBlowX, double toBlowY, double toBlowZ, float blockRadius, float entityRadius, boolean fire, BlockInteraction interaction)
+    public LaserExplosion(Level level, @Nullable Entity source, @Nullable DamageSource damageSource, double toBlowX, double toBlowY, double toBlowZ, float blockRadius, float entityRadius, BlockInteraction interaction)
     {
-        super(level, source, damageSource, new CustomDamageCalculator(), toBlowX, toBlowY, toBlowZ, blockRadius, entityRadius, fire, interaction);
-        this.changedBlocks = new HashSet<>();
+        super(level, source, damageSource, new CustomDamageCalculator(), toBlowX, toBlowY, toBlowZ, blockRadius, entityRadius, false, interaction);
     }
 
-    public LaserExplosion(Level level, @Nullable Entity source, @Nullable DamageSource damageSource, double toBlowX, double toBlowY, double toBlowZ, float blockRadius, float entityRadius)
+    public LaserExplosion(Level level, ClientboundCBCExplodePacket packet)
     {
-        this(level, source, damageSource, toBlowX, toBlowY, toBlowZ, blockRadius, entityRadius, false, CBCConfigs.server().munitions.damageRestriction.get().explosiveInteraction());
+        super(level, packet);
+    }
+
+    @Override
+    protected void spawnParticles()
+    {
+        super.spawnParticles();
     }
 
     @Override
@@ -41,7 +44,7 @@ public class LaserExplosion extends CustomExplosion.Impl
     {
         if(CBCConfigs.server().munitions.projectilesChangeSurroundings.get() && !changedBlocks.contains(pos))
         {
-            BlockState transformed = BlockImpactTransformationHandler.transformBlock(blockState);
+            BlockState transformed = BlockGlassingTransformationHandler.transformBlock(blockState);
             level.setBlock(pos, transformed, 11);
             changedBlocks.add(pos);
         }
