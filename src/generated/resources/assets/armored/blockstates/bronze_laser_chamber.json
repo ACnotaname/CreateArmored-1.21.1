@@ -1,0 +1,30 @@
+{
+  "variants": {
+    "facing=down": {
+      "model": "armored:block/bronze_laser_chamber",
+      "x": 180
+    },
+    "facing=east": {
+      "model": "armored:block/bronze_laser_chamber",
+      "x": 90,
+      "y": 90
+    },
+    "facing=north": {
+      "model": "armored:block/bronze_laser_chamber",
+      "x": 90
+    },
+    "facing=south": {
+      "model": "armored:block/bronze_laser_chamber",
+      "x": 90,
+      "y": 180
+    },
+    "facing=up": {
+      "model": "armored:block/bronze_laser_chamber"
+    },
+    "facing=west": {
+      "model": "armored:block/bronze_laser_chamber",
+      "x": 90,
+      "y": 270
+    }
+  }
+}

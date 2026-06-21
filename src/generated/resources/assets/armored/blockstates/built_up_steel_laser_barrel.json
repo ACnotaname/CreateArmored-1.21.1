@@ -1,0 +1,30 @@
+{
+  "variants": {
+    "facing=down": {
+      "model": "armored:block/built_up_steel_laser_barrel",
+      "x": 180
+    },
+    "facing=east": {
+      "model": "armored:block/built_up_steel_laser_barrel",
+      "x": 90,
+      "y": 90
+    },
+    "facing=north": {
+      "model": "armored:block/built_up_steel_laser_barrel",
+      "x": 90
+    },
+    "facing=south": {
+      "model": "armored:block/built_up_steel_laser_barrel",
+      "x": 90,
+      "y": 180
+    },
+    "facing=up": {
+      "model": "armored:block/built_up_steel_laser_barrel"
+    },
+    "facing=west": {
+      "model": "armored:block/built_up_steel_laser_barrel",
+      "x": 90,
+      "y": 270
+    }
+  }
+}

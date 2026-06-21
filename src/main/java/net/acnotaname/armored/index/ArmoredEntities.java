@@ -5,7 +5,7 @@ import com.tterrag.registrate.util.entry.EntityEntry;
 import com.tterrag.registrate.util.nullness.NonNullConsumer;
 import dev.simulated_team.simulated.registrate.SimulatedRegistrate;
 import net.acnotaname.armored.CreateArmored;
-import net.acnotaname.armored.content.energies.LaserProjectile;
+import net.acnotaname.armored.content.energies.laser.LaserProjectile;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.MobCategory;
@@ -27,7 +27,7 @@ public class ArmoredEntities
 
     private static <T extends AbstractBigCannonProjectile> EntityEntry<T> cannonProjectile(String id, EntityType.EntityFactory<T> factory, PropertiesTypeHandler<EntityType<?>, ?> handler)
     {
-        return ((EntityBuilder) REGISTRATE.entity(id, factory, MobCategory.MISC).properties(cannonProperties()).renderer(() -> BigCannonProjectileRenderer::new).tag(new TagKey[]{RPLTags.PRECISE_MOTION}).onRegister((type) -> MunitionPropertiesHandler.registerProjectileHandler((EntityType<T>) type, handler))).register();
+        return REGISTRATE.entity(id, factory, MobCategory.MISC).properties(cannonProperties()).renderer(() -> BigCannonProjectileRenderer::new).tag(RPLTags.PRECISE_MOTION).onRegister((type) -> MunitionPropertiesHandler.registerProjectileHandler(type, handler)).register();
     }
 
     private static <T> NonNullConsumer<T> cannonProperties()

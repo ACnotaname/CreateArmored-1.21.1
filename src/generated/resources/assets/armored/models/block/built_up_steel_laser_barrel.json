@@ -1,0 +1,8 @@
+{
+  "parent": "createbigcannons:block/built_up_laser_barrel",
+  "textures": {
+    "end": "createbigcannons:block/laser_barrel/built_up_steel_laser_barrel_end",
+    "particle": "createbigcannons:block/laser_barrel/built_up_steel_laser_barrel_side",
+    "side": "createbigcannons:block/laser_barrel/built_up_steel_laser_barrel_side"
+  }
+}

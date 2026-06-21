@@ -2,14 +2,12 @@ package net.acnotaname.armored;
 
 import com.tterrag.registrate.util.nullness.NonNullSupplier;
 import dev.simulated_team.simulated.registrate.SimulatedRegistrate;
-import net.acnotaname.armored.index.ArmoredBlockEntities;
-import net.acnotaname.armored.index.ArmoredBlocks;
-import net.acnotaname.armored.datagen.ArmoredDatagen;
-import net.acnotaname.armored.index.ArmoredEntities;
-import net.acnotaname.armored.index.ArmoredItems;
+import net.acnotaname.armored.index.*;
+import net.acnotaname.armored.data.ArmoredDatagen;
+import net.acnotaname.armored.util.ArmoredEvents;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
-import net.neoforged.fml.event.lifecycle.FMLClientSetupEvent;
+import net.neoforged.neoforge.registries.RegisterEvent;
 import org.slf4j.Logger;
 
 import com.mojang.logging.LogUtils;
@@ -22,7 +20,6 @@ import net.neoforged.fml.config.ModConfig;
 import net.neoforged.fml.ModContainer;
 import net.neoforged.fml.event.lifecycle.FMLCommonSetupEvent;
 import net.neoforged.neoforge.common.NeoForge;
-import net.neoforged.neoforge.event.BuildCreativeModeTabContentsEvent;
 import net.neoforged.neoforge.event.server.ServerStartingEvent;
 
 // The value here should match an entry in the META-INF/neoforge.mods.toml file
@@ -49,9 +46,11 @@ public class CreateArmored
         ArmoredBlocks.register();
         ArmoredBlockEntities.register();
         ArmoredEntities.register();
+        ArmoredCannonContraptions.register();
 
         modContainer.registerConfig(ModConfig.Type.COMMON, Config.SPEC);
         modEventBus.addListener(ArmoredDatagen::gatherData);
+        modEventBus.addListener(this::onRegister);
 
         ArmoredEvents.register(modEventBus, forgeEventBus);
     }
@@ -59,6 +58,11 @@ public class CreateArmored
     private void commonSetup(FMLCommonSetupEvent event)
     {
         //
+    }
+
+    private void onRegister(RegisterEvent event)
+    {
+        ArmoredContraptions.register();
     }
 
     @SubscribeEvent
