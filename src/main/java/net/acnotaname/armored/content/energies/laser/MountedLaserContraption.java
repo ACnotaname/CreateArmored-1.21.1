@@ -17,8 +17,10 @@ import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
@@ -34,12 +36,14 @@ import rbasamoyai.createbigcannons.cannons.big_cannons.BigCannonBehavior;
 import rbasamoyai.createbigcannons.cannons.big_cannons.BigCannonBlock;
 import rbasamoyai.createbigcannons.cannons.big_cannons.IBigCannonBlockEntity;
 import rbasamoyai.createbigcannons.cannons.big_cannons.breeches.BigCannonBreechStrengthHandler;
+import rbasamoyai.createbigcannons.cannons.big_cannons.breeches.quickfiring_breech.QuickfiringBreechBlockEntity;
 import rbasamoyai.createbigcannons.cannons.big_cannons.cannon_end.BigCannonEnd;
 import rbasamoyai.createbigcannons.cannons.big_cannons.material.BigCannonMaterial;
 import rbasamoyai.createbigcannons.cannons.big_cannons.material.BigCannonMaterialProperties;
 import rbasamoyai.createbigcannons.config.CBCConfigs;
 import rbasamoyai.createbigcannons.effects.particles.explosions.CannonBlastWaveEffectParticleData;
 import rbasamoyai.createbigcannons.effects.particles.plumes.BigCannonPlumeParticleData;
+import rbasamoyai.createbigcannons.index.CBCBigCannonMaterials;
 import rbasamoyai.createbigcannons.index.CBCEntityTypes;
 import rbasamoyai.createbigcannons.index.CBCSoundEvents;
 import rbasamoyai.createbigcannons.munitions.big_cannon.AbstractBigCannonProjectile;
@@ -49,6 +53,7 @@ import rbasamoyai.createbigcannons.munitions.big_cannon.propellant.IntegratedPro
 import rbasamoyai.createbigcannons.munitions.config.BigCannonPropellantCompatibilities;
 import rbasamoyai.createbigcannons.munitions.config.BigCannonPropellantCompatibilityHandler;
 import rbasamoyai.createbigcannons.utils.CBCRegistryUtils;
+import rbasamoyai.createbigcannons.utils.CBCUtils;
 import rbasamoyai.ritchiesprojectilelib.RitchiesProjectileLib;
 
 import javax.annotation.Nullable;
@@ -67,15 +72,180 @@ public class MountedLaserContraption extends AbstractMountedCannonContraption
     }
 
     @Override
-    public boolean assemble(Level world, BlockPos pos) throws AssemblyException
+    public boolean assemble(Level level, BlockPos pos) throws AssemblyException
     {
-        return false;
+        if(!this.collectCannonBlocks(level, pos))
+        {
+            return false;
+        }
+        else
+        {
+            this.bounds = this.createBoundsFromExtensionLengths();
+            this.startMoving(level);
+            return !this.blocks.isEmpty();
+        }
     }
 
-    @Override
-    public ContraptionType getType()
+    //TODO Everything
+    private boolean collectCannonBlocks(Level level, BlockPos pos) throws AssemblyException
     {
-        return ArmoredContraptions.LASER_CANNON.value();
+        BlockState startState = level.getBlockState(pos);
+        Block block = startState.getBlock();
+        if (!(block instanceof BigCannonBlock startCannon)) {
+            return false;
+        } else if (!startCannon.isComplete(startState)) {
+            throw hasIncompleteCannonBlocks(pos);
+        } else if (this.hasCannonLoaderInside(level, startState, pos)) {
+            throw cannonLoaderInsideDuringAssembly(pos);
+        } else {
+            BigCannonMaterial material = startCannon.getCannonMaterial();
+            BigCannonEnd startEnd = startCannon.getOpeningType(level, startState, pos);
+            List<StructureTemplate.StructureBlockInfo> cannonBlocks = new ArrayList();
+            cannonBlocks.add(new StructureTemplate.StructureBlockInfo(pos, startState, this.getBlockEntityNBT(level, pos)));
+            int cannonLength = 1;
+            Direction cannonFacing = startCannon.getFacing(startState);
+            Direction positive = Direction.get(Direction.AxisDirection.POSITIVE, cannonFacing.getAxis());
+            Direction negative = positive.getOpposite();
+            BlockPos start = pos;
+            BlockState nextState = level.getBlockState(pos.relative(positive));
+            BigCannonEnd positiveEnd = startEnd;
+
+            while(true) {
+                if (this.isValidCannonBlock(level, nextState, start.relative(positive)) && this.isConnectedToCannon(level, nextState, start.relative(positive), positive, material)) {
+                    start = start.relative(positive);
+                    if (!((BigCannonBlock)nextState.getBlock()).isComplete(nextState)) {
+                        throw hasIncompleteCannonBlocks(start);
+                    }
+
+                    cannonBlocks.add(new StructureTemplate.StructureBlockInfo(start, nextState, this.getBlockEntityNBT(level, start)));
+                    ++this.frontExtensionLength;
+                    ++cannonLength;
+                    positiveEnd = ((BigCannonBlock)nextState.getBlock()).getOpeningType(level, nextState, start);
+                    if (this.hasCannonLoaderInside(level, nextState, start)) {
+                        throw cannonLoaderInsideDuringAssembly(start);
+                    }
+
+                    nextState = level.getBlockState(start.relative(positive));
+                    if (cannonLength > getMaxCannonLength()) {
+                        throw cannonTooLarge();
+                    }
+
+                    if (positiveEnd == BigCannonEnd.OPEN) {
+                        continue;
+                    }
+                }
+
+                BlockPos positiveEndPos = positiveEnd == BigCannonEnd.OPEN ? start : start.relative(negative);
+                start = pos;
+                nextState = level.getBlockState(pos.relative(negative));
+                BigCannonEnd negativeEnd = startEnd;
+
+                while(true) {
+                    if (this.isValidCannonBlock(level, nextState, start.relative(negative)) && this.isConnectedToCannon(level, nextState, start.relative(negative), negative, material)) {
+                        start = start.relative(negative);
+                        if (!((BigCannonBlock)nextState.getBlock()).isComplete(nextState)) {
+                            throw hasIncompleteCannonBlocks(start);
+                        }
+
+                        cannonBlocks.add(new StructureTemplate.StructureBlockInfo(start, nextState, this.getBlockEntityNBT(level, start)));
+                        ++this.backExtensionLength;
+                        ++cannonLength;
+                        negativeEnd = ((BigCannonBlock)nextState.getBlock()).getOpeningType(level, nextState, start);
+                        if (this.hasCannonLoaderInside(level, nextState, start)) {
+                            throw cannonLoaderInsideDuringAssembly(start);
+                        }
+
+                        nextState = level.getBlockState(start.relative(negative));
+                        if (cannonLength > getMaxCannonLength()) {
+                            throw cannonTooLarge();
+                        }
+
+                        if (negativeEnd == BigCannonEnd.OPEN) {
+                            continue;
+                        }
+                    }
+
+                    BlockPos negativeEndPos = negativeEnd == BigCannonEnd.OPEN ? start : start.relative(positive);
+                    if (positiveEnd == negativeEnd) {
+                        throw invalidCannon();
+                    }
+
+                    boolean openEndFlag = positiveEnd == BigCannonEnd.OPEN;
+                    this.initialOrientation = openEndFlag ? positive : negative;
+                    this.startPos = openEndFlag ? negativeEndPos : positiveEndPos;
+                    this.anchor = pos;
+                    this.startPos = this.startPos.subtract(pos);
+                    HolderLookup.Provider registries = level.registryAccess();
+
+                    for(StructureTemplate.StructureBlockInfo blockInfo : cannonBlocks) {
+                        BlockPos localPos = blockInfo.pos().subtract(pos);
+                        StructureTemplate.StructureBlockInfo localBlockInfo = new StructureTemplate.StructureBlockInfo(localPos, blockInfo.state(), blockInfo.nbt());
+                        this.getBlocks().put(localPos, localBlockInfo);
+                        if (blockInfo.nbt() != null) {
+                            BlockEntity be = BlockEntity.loadStatic(localPos, blockInfo.state(), blockInfo.nbt(), registries);
+                            this.presentBlockEntities.put(localPos, be);
+                            if (be instanceof IBigCannonBlockEntity) {
+                                IBigCannonBlockEntity cbe = (IBigCannonBlockEntity)be;
+                                if ((cbe.cannonBehavior()).isWelded()) {
+                                    this.hasWeldedPenalty = true;
+                                }
+                            }
+                        }
+                    }
+
+                    this.cannonMaterial = material;
+                    return true;
+                }
+            }
+        }
+    }
+
+    private boolean isValidCannonBlock(LevelAccessor level, BlockState state, BlockPos pos)
+    {
+        //TODO Create custom Ends/Breeches implementing LaserCannonBlock
+        return state.getBlock() instanceof LaserCannonBlock;
+    }
+
+    //TODO Remove when redundant
+    private boolean hasCannonLoaderInside(LevelAccessor level, BlockState state, BlockPos pos)
+    {
+        BlockEntity be = level.getBlockEntity(pos);
+        if(be instanceof IBigCannonBlockEntity cannon)
+        {
+            BlockState containedState = (cannon.cannonBehavior()).block().state();
+            return IBigCannonBlockEntity.isValidLoader(null, new StructureTemplate.StructureBlockInfo(BlockPos.ZERO, containedState, null));
+        }
+        else
+        {
+            return false;
+        }
+    }
+
+    private boolean isConnectedToCannon(LevelAccessor level, BlockState state, BlockPos pos, Direction connection, BigCannonMaterial material)
+    {
+        BigCannonBlock cBlock = (BigCannonBlock)state.getBlock();
+        if(cBlock.getCannonMaterialInLevel(level, state, pos) != material)
+        {
+            return false;
+        }
+        else
+        {
+            BlockEntity blockEntity = level.getBlockEntity(pos);
+            if(blockEntity instanceof IBigCannonBlockEntity)
+            {
+                IBigCannonBlockEntity cbe = (IBigCannonBlockEntity) blockEntity;
+                blockEntity = level.getBlockEntity(pos.relative(connection.getOpposite()));
+                if(blockEntity instanceof IBigCannonBlockEntity)
+                {
+                    IBigCannonBlockEntity cbe1 = (IBigCannonBlockEntity) blockEntity;
+                    if((cbe.cannonBehavior()).isConnectedTo(connection.getOpposite()) && (cbe1.cannonBehavior()).isConnectedTo(connection))
+                    {
+                        return true;
+                    }
+                }
+            }
+            return false;
+        }
     }
 
     @Override
@@ -527,10 +697,42 @@ public class MountedLaserContraption extends AbstractMountedCannonContraption
         return pitchOrientedContraptionEntity.toGlobalVector(Vec3.atCenterOf(this.startPos.relative(this.initialOrientation.getOpposite())), 1.0F);
     }
 
+    public CompoundTag writeNBT(HolderLookup.Provider registries, boolean spawnPacket)
+    {
+        CompoundTag tag = super.writeNBT(registries, spawnPacket);
+        tag.putString("CannonMaterial", this.cannonMaterial == null ? CBCBigCannonMaterials.CAST_IRON.name().toString() : this.cannonMaterial.name().toString());
+        if(this.hasWeldedPenalty)
+        {
+            tag.putBoolean("WeldedCannon", true);
+        }
+        if(this.hasFired)
+        {
+            tag.putBoolean("HasFired", true);
+        }
+        return tag;
+    }
+
+    public void readNBT(Level level, CompoundTag tag, boolean clientData) {
+        super.readNBT(level, tag, clientData);
+        this.cannonMaterial = BigCannonMaterial.fromNameOrNull(CBCUtils.location(tag.getString("CannonMaterial")));
+        this.hasWeldedPenalty = tag.contains("WeldedCannon");
+        if(this.cannonMaterial == null)
+        {
+            this.cannonMaterial = CBCBigCannonMaterials.CAST_IRON;
+        }
+        this.hasFired = tag.contains("HasFired");
+    }
+
     @Override
     public ICannonContraptionType getCannonType()
     {
         return ArmoredCannonContraptions.LASER_CANNON;
+    }
+
+    @Override
+    public ContraptionType getType()
+    {
+        return ArmoredContraptions.LASER_CANNON.value();
     }
 
     protected static class PropellantContext {

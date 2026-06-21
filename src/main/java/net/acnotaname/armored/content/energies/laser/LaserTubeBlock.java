@@ -14,7 +14,7 @@ import rbasamoyai.createbigcannons.crafting.casting.CannonCastShape;
 
 import java.util.function.Supplier;
 
-public class LaserTubeBlock extends BigCannonTubeBlock
+public class LaserTubeBlock extends BigCannonTubeBlock implements LaserCannonBlock
 {
     public LaserTubeBlock(Properties properties, BigCannonMaterial material, Supplier<CannonCastShape> cannonShape, VoxelShape base)
     {
