@@ -1,12 +1,10 @@
 package net.acnotaname.armored.index;
 
-import com.tterrag.registrate.builders.EntityBuilder;
 import com.tterrag.registrate.util.entry.EntityEntry;
 import com.tterrag.registrate.util.nullness.NonNullConsumer;
 import dev.simulated_team.simulated.registrate.SimulatedRegistrate;
 import net.acnotaname.armored.CreateArmored;
-import net.acnotaname.armored.content.energies.laser.LaserProjectile;
-import net.minecraft.tags.TagKey;
+import net.acnotaname.armored.content.energies.laser.munitions.LaserProjectile;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.MobCategory;
 import rbasamoyai.createbigcannons.index.CBCMunitionPropertiesHandlers;

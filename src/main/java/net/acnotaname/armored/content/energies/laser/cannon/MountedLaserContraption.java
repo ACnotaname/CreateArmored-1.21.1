@@ -1,4 +1,4 @@
-package net.acnotaname.armored.content.energies.laser;
+package net.acnotaname.armored.content.energies.laser.cannon;
 
 import com.google.common.collect.ImmutableList;
 import com.simibubi.create.api.contraption.ContraptionType;
@@ -17,7 +17,6 @@ import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.Entity;
-import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelAccessor;
@@ -33,10 +32,8 @@ import rbasamoyai.createbigcannons.cannon_control.cannon_types.ICannonContraptio
 import rbasamoyai.createbigcannons.cannon_control.contraption.AbstractMountedCannonContraption;
 import rbasamoyai.createbigcannons.cannon_control.contraption.PitchOrientedContraptionEntity;
 import rbasamoyai.createbigcannons.cannons.big_cannons.BigCannonBehavior;
-import rbasamoyai.createbigcannons.cannons.big_cannons.BigCannonBlock;
 import rbasamoyai.createbigcannons.cannons.big_cannons.IBigCannonBlockEntity;
 import rbasamoyai.createbigcannons.cannons.big_cannons.breeches.BigCannonBreechStrengthHandler;
-import rbasamoyai.createbigcannons.cannons.big_cannons.breeches.quickfiring_breech.QuickfiringBreechBlockEntity;
 import rbasamoyai.createbigcannons.cannons.big_cannons.cannon_end.BigCannonEnd;
 import rbasamoyai.createbigcannons.cannons.big_cannons.material.BigCannonMaterial;
 import rbasamoyai.createbigcannons.cannons.big_cannons.material.BigCannonMaterialProperties;
@@ -91,7 +88,7 @@ public class MountedLaserContraption extends AbstractMountedCannonContraption
     {
         BlockState startState = level.getBlockState(pos);
         Block block = startState.getBlock();
-        if (!(block instanceof BigCannonBlock startCannon)) {
+        if (!(block instanceof LaserCannonBlock startCannon)) {
             return false;
         } else if (!startCannon.isComplete(startState)) {
             throw hasIncompleteCannonBlocks(pos);
@@ -113,14 +110,14 @@ public class MountedLaserContraption extends AbstractMountedCannonContraption
             while(true) {
                 if (this.isValidCannonBlock(level, nextState, start.relative(positive)) && this.isConnectedToCannon(level, nextState, start.relative(positive), positive, material)) {
                     start = start.relative(positive);
-                    if (!((BigCannonBlock)nextState.getBlock()).isComplete(nextState)) {
+                    if (!((LaserCannonBlock)nextState.getBlock()).isComplete(nextState)) {
                         throw hasIncompleteCannonBlocks(start);
                     }
 
                     cannonBlocks.add(new StructureTemplate.StructureBlockInfo(start, nextState, this.getBlockEntityNBT(level, start)));
                     ++this.frontExtensionLength;
                     ++cannonLength;
-                    positiveEnd = ((BigCannonBlock)nextState.getBlock()).getOpeningType(level, nextState, start);
+                    positiveEnd = ((LaserCannonBlock)nextState.getBlock()).getOpeningType(level, nextState, start);
                     if (this.hasCannonLoaderInside(level, nextState, start)) {
                         throw cannonLoaderInsideDuringAssembly(start);
                     }
@@ -143,14 +140,14 @@ public class MountedLaserContraption extends AbstractMountedCannonContraption
                 while(true) {
                     if (this.isValidCannonBlock(level, nextState, start.relative(negative)) && this.isConnectedToCannon(level, nextState, start.relative(negative), negative, material)) {
                         start = start.relative(negative);
-                        if (!((BigCannonBlock)nextState.getBlock()).isComplete(nextState)) {
+                        if (!((LaserCannonBlock)nextState.getBlock()).isComplete(nextState)) {
                             throw hasIncompleteCannonBlocks(start);
                         }
 
                         cannonBlocks.add(new StructureTemplate.StructureBlockInfo(start, nextState, this.getBlockEntityNBT(level, start)));
                         ++this.backExtensionLength;
                         ++cannonLength;
-                        negativeEnd = ((BigCannonBlock)nextState.getBlock()).getOpeningType(level, nextState, start);
+                        negativeEnd = ((LaserCannonBlock)nextState.getBlock()).getOpeningType(level, nextState, start);
                         if (this.hasCannonLoaderInside(level, nextState, start)) {
                             throw cannonLoaderInsideDuringAssembly(start);
                         }
@@ -202,7 +199,6 @@ public class MountedLaserContraption extends AbstractMountedCannonContraption
 
     private boolean isValidCannonBlock(LevelAccessor level, BlockState state, BlockPos pos)
     {
-        //TODO Create custom Ends/Breeches implementing LaserCannonBlock
         return state.getBlock() instanceof LaserCannonBlock;
     }
 
@@ -223,7 +219,7 @@ public class MountedLaserContraption extends AbstractMountedCannonContraption
 
     private boolean isConnectedToCannon(LevelAccessor level, BlockState state, BlockPos pos, Direction connection, BigCannonMaterial material)
     {
-        BigCannonBlock cBlock = (BigCannonBlock)state.getBlock();
+        LaserCannonBlock cBlock = (LaserCannonBlock)state.getBlock();
         if(cBlock.getCannonMaterialInLevel(level, state, pos) != material)
         {
             return false;
@@ -426,9 +422,9 @@ public class MountedLaserContraption extends AbstractMountedCannonContraption
                         currentPos = currentPos.relative(this.initialOrientation);
                         BlockState cannonState = cannonInfo.state();
                         Block cannonBlock = cannonState.getBlock();
-                        if(cannonBlock instanceof BigCannonBlock)
+                        if(cannonBlock instanceof LaserCannonBlock)
                         {
-                            BigCannonBlock cannon = (BigCannonBlock) cannonBlock;
+                            LaserCannonBlock cannon = (LaserCannonBlock) cannonBlock;
                             if(cannon.getOpeningType(level, cannonState, currentPos) == BigCannonEnd.OPEN)
                             {
                                 count++;

@@ -1,4 +1,4 @@
-package net.acnotaname.armored.content.energies.laser;
+package net.acnotaname.armored.content.energies.laser.munitions;
 
 import com.mojang.serialization.MapCodec;
 import net.acnotaname.armored.index.ArmoredBlockEntities;

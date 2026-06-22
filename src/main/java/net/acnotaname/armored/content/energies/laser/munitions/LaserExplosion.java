@@ -1,4 +1,4 @@
-package net.acnotaname.armored.content.energies.laser;
+package net.acnotaname.armored.content.energies.laser.munitions;
 
 import net.acnotaname.armored.data.BlockGlassingTransformationHandler;
 import net.minecraft.core.BlockPos;

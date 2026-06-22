@@ -1,8 +1,8 @@
 {
-  "parent": "createbigcannons:block/built_up_laser_chamber",
+  "parent": "createbigcannons:block/built_up_cannon_chamber",
   "textures": {
-    "end": "createbigcannons:block/laser_chamber/built_up_steel_laser_chamber_end",
-    "particle": "createbigcannons:block/laser_chamber/built_up_steel_laser_chamber_side",
-    "side": "createbigcannons:block/laser_chamber/built_up_steel_laser_chamber_side"
+    "end": "createbigcannons:block/cannon_chamber/built_up_steel_laser_cannon_chamber_end",
+    "particle": "createbigcannons:block/cannon_chamber/built_up_steel_laser_cannon_chamber_side",
+    "side": "createbigcannons:block/cannon_chamber/built_up_steel_laser_cannon_chamber_side"
   }
 }

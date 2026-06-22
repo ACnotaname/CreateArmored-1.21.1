@@ -5,11 +5,10 @@ import com.simibubi.create.api.contraption.ContraptionType;
 import com.simibubi.create.api.registry.CreateBuiltInRegistries;
 import com.simibubi.create.content.contraptions.Contraption;
 import net.acnotaname.armored.CreateArmored;
-import net.acnotaname.armored.content.energies.laser.MountedLaserContraption;
+import net.acnotaname.armored.content.energies.laser.cannon.MountedLaserContraption;
 import net.minecraft.core.Holder;
 import net.minecraft.core.Registry;
 import net.minecraft.resources.ResourceLocation;
-import rbasamoyai.createbigcannons.CreateBigCannons;
 
 import java.util.function.Supplier;
 

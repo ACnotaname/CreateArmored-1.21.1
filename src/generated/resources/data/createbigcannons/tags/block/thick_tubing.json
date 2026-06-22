@@ -1,0 +1,14 @@
+{
+  "values": [
+    "armored:log_laser_chamber",
+    "armored:wrought_iron_laser_chamber",
+    "armored:cast_iron_laser_chamber",
+    "armored:bronze_laser_chamber",
+    "armored:steel_laser_chamber",
+    "armored:built_up_steel_laser_chamber",
+    "armored:thick_steel_laser_chamber",
+    "armored:nethersteel_laser_chamber",
+    "armored:built_up_nethersteel_laser_chamber",
+    "armored:thick_nethersteel_laser_chamber"
+  ]
+}
