@@ -5,6 +5,7 @@ import net.acnotaname.armored.CreateArmored;
 import net.acnotaname.armored.index.ArmoredItems;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.data.PackOutput;
+import net.minecraft.world.item.Items;
 
 import java.util.concurrent.CompletableFuture;
 
@@ -16,4 +17,5 @@ public class ArmoredPolishingRecipes extends PolishingRecipeGen
     }
 
     GeneratedRecipe CORALINE_AMETHYST = create(ArmoredItems.CORALINE_AMETHYST::get, b -> b.output(ArmoredItems.POLISHED_CORALINE_AMETHYST));
+    GeneratedRecipe AMETHYST = create(() -> Items.AMETHYST_SHARD, b -> b.output(ArmoredItems.POLISHED_AMETHYST));
 }

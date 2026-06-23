@@ -26,7 +26,7 @@ public class ArmoredBlockEntities
     public static final BlockEntityEntry<BigCannonBlockEntity> LASER = REGISTRATE.blockEntity("laser", BigCannonBlockEntity::new).validBlocks(new NonNullSupplier[]{ArmoredBlocks.LOG_LASER_CHAMBER, ArmoredBlocks.WROUGHT_IRON_LASER_CHAMBEBR,
             ArmoredBlocks.CAST_IRON_LASER_BARREL, ArmoredBlocks.CAST_IRON_LASER_CHAMBEBR, ArmoredBlocks.BRONZE_LASER_BARREL, ArmoredBlocks.BRONZE_LASER_CHAMBEBR, ArmoredBlocks.STEEL_LASER_BARREL, ArmoredBlocks.BUILT_UP_STEEL_LASER_BARREL,
             ArmoredBlocks.STEEL_LASER_CHAMBEBR, ArmoredBlocks.BUILT_UP_STEEL_LASER_CHAMBEBR, ArmoredBlocks.THICK_STEEL_LASER_CHAMBEBR, ArmoredBlocks.NETHERSTEEL_LASER_BARREL, ArmoredBlocks.BUILT_UP_NETHERSTEEL_LASER_BARREL,
-            ArmoredBlocks.NETHERSTEEL_LASER_CHAMBEBR, ArmoredBlocks.BUILT_UP_NETHERSTEEL_LASER_CHAMBEBR, ArmoredBlocks.THICK_NETHERSTEEL_LASER_CHAMBEBR}).register();
+            ArmoredBlocks.NETHERSTEEL_LASER_CHAMBER, ArmoredBlocks.BUILT_UP_NETHERSTEEL_LASER_CHAMBER, ArmoredBlocks.THICK_NETHERSTEEL_LASER_CHAMBER}).register();
 
     public static final BlockEntityEntry<BigCannonEndBlockEntity> LASER_END = REGISTRATE.blockEntity("laser_end", BigCannonEndBlockEntity::new)
             .validBlocks(new NonNullSupplier[]{ArmoredBlocks.LOG_LASER_END, ArmoredBlocks.WROUGHT_IRON_LASER_END, ArmoredBlocks.CAST_IRON_LASER_END, ArmoredBlocks.BRONZE_LASER_END}).register();

@@ -40,7 +40,7 @@ public class CreateArmored
         forgeEventBus.register(this);
 
         getRegistrate().registerEventListeners(modEventBus);
-        getRegistrate().addLang("simulated/sections", SECTION, "Armored");
+        getRegistrate().addRawLang("simulated.simulated_section.armored", "Armored");
 
         ArmoredItems.register();
         ArmoredBlocks.register();

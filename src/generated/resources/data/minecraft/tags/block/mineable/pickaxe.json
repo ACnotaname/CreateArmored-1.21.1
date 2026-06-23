@@ -1,6 +1,7 @@
 {
   "values": [
     "armored:fiber_optics",
+    "armored:concentrator",
     "armored:diffuser",
     "armored:wrought_iron_laser_chamber",
     "armored:wrought_iron_laser_end",

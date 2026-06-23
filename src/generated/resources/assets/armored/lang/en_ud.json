@@ -11,6 +11,7 @@
   "block.armored.cast_iron_laser_chamber": "ɹǝqɯɐɥƆ ɹǝsɐꞀ uoɹI ʇsɐƆ",
   "block.armored.cast_iron_laser_end": "puƎ ɹǝsɐꞀ uoɹI ʇsɐƆ",
   "block.armored.cast_iron_laser_sliding_breech": "ɥɔǝǝɹᗺ buıpıןS ɹǝsɐꞀ uoɹI ʇsɐƆ",
+  "block.armored.concentrator": "ɹoʇɐɹʇuǝɔuoƆ",
   "block.armored.diffuser": "ɹǝsnɟɟıᗡ",
   "block.armored.fiber_optics": "sɔıʇdO ɹǝqıℲ",
   "block.armored.laser": "ɹǝsɐꞀ",
@@ -31,7 +32,9 @@
   "item.armored.afocal_prism": "ɯsıɹԀ ןɐɔoɟⱯ",
   "item.armored.coraline_amethyst": "ʇsʎɥʇǝɯⱯ ǝuıןɐɹoƆ",
   "item.armored.fiberglass": "ssɐןbɹǝqıℲ",
+  "item.armored.focal_prism": "ɯsıɹԀ ןɐɔoℲ",
+  "item.armored.polished_amethyst": "ʇsʎɥʇǝɯⱯ pǝɥsıןoԀ",
   "item.armored.polished_coraline_amethyst": "ʇsʎɥʇǝɯⱯ ǝuıןɐɹoƆ pǝɥsıןoԀ",
   "item.armored.unprocessed_fiberglass": "ssɐןbɹǝqıℲ pǝssǝɔoɹdu∩",
-  "simulated/sections.armored.armored": "pǝɹoɯɹⱯ"
+  "simulated.simulated_section.armored": "pǝɹoɯɹⱯ"
 }

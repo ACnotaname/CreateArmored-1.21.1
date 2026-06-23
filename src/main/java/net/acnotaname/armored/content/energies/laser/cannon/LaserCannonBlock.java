@@ -51,7 +51,7 @@ public interface LaserCannonBlock extends WeldableBlock, CannonContraptionProvid
         return this.getDefaultOpeningType();
     }
 
-    default BigCannonEnd getOpeningType(MountedBigCannonContraption contraption, BlockState state, BlockPos pos)
+    default BigCannonEnd getOpeningType(MountedLaserContraption contraption, BlockState state, BlockPos pos)
     {
         return this.getDefaultOpeningType();
     }

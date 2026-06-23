@@ -19,6 +19,13 @@ public class ArmoredItems
             .transform(CreativeTabItemTransforms.VisibilityType.INVISIBLE.applyItem()).register();
     public static final ItemEntry<Item> FIBERGLASS = REGISTRATE.item("fiberglass", Item::new).defaultLang().register();
 
+    public static final ItemEntry<Item> POLISHED_AMETHYST = REGISTRATE.item("polished_amethyst", Item::new).defaultLang().register();
+    public static final ItemEntry<Item> FOCAL_PRISM = REGISTRATE.item("focal_prism", Item::new).defaultLang().recipe((c, p) -> ShapedRecipeBuilder.shaped(RecipeCategory.MISC, c.get())
+            .pattern("0")
+            .pattern("_")
+            .define('0', POLISHED_AMETHYST).define('_', PropulsionItems.PLATINUM_SHEET.get())
+            .unlockedBy("has_ingredient", RegistrateRecipeProvider.has(POLISHED_AMETHYST)).save(p)).register();
+
     public static final ItemEntry<Item> CORALINE_AMETHYST = REGISTRATE.item("coraline_amethyst", Item::new).defaultLang().register();
     public static final ItemEntry<Item> POLISHED_CORALINE_AMETHYST = REGISTRATE.item("polished_coraline_amethyst", Item::new).defaultLang().register();
     public static final ItemEntry<Item> AFOCAL_PRISM = REGISTRATE.item("afocal_prism", Item::new).defaultLang().recipe((c, p) -> ShapedRecipeBuilder.shaped(RecipeCategory.MISC, c.get())

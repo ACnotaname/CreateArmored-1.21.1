@@ -14,8 +14,6 @@ import net.acnotaname.armored.CreateArmored;
 import net.acnotaname.armored.content.FiberOpticsBlock;
 import net.acnotaname.armored.content.energies.laser.cannon.*;
 import net.acnotaname.armored.content.energies.laser.munitions.LaserBlock;
-import net.minecraft.client.renderer.ItemBlockRenderTypes;
-import net.minecraft.client.renderer.RenderType;
 import net.minecraft.data.recipes.RecipeCategory;
 import net.minecraft.data.recipes.ShapedRecipeBuilder;
 import net.minecraft.resources.ResourceLocation;
@@ -24,19 +22,15 @@ import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.SoundType;
+import net.minecraft.world.level.block.TransparentBlock;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.material.MapColor;
-import net.neoforged.neoforge.client.model.generators.ItemModelBuilder;
 import rbasamoyai.createbigcannons.CBCTags;
 import rbasamoyai.createbigcannons.CreateBigCannons;
-import rbasamoyai.createbigcannons.cannons.big_cannons.BigCannonBlockItem;
-import rbasamoyai.createbigcannons.cannons.big_cannons.BuiltUpCannonCTBehavior;
 import rbasamoyai.createbigcannons.cannons.big_cannons.breeches.sliding_breech.SlidingBreechBlockGen;
-import rbasamoyai.createbigcannons.cannons.big_cannons.breeches.sliding_breech.SlidingBreechCTBehavior;
 import rbasamoyai.createbigcannons.config.CBCCfgStress;
 import rbasamoyai.createbigcannons.datagen.assets.CBCBuilderTransformers;
 import rbasamoyai.createbigcannons.index.CBCBigCannonMaterials;
-import rbasamoyai.createbigcannons.index.CBCSpriteShifts;
 
 import java.util.Objects;
 
@@ -53,8 +47,15 @@ public class ArmoredBlocks
                     .define('|', ArmoredItems.FIBERGLASS).define('0', Items.REDSTONE)
                     .unlockedBy("has_ingredient", RegistrateRecipeProvider.has(ArmoredItems.FIBERGLASS)).save(p)).register();
 
-    public static final BlockEntry<Block> DIFFUSER = REGISTRATE.block("diffuser", Block::new).defaultLang().initialProperties(() -> Blocks.AMETHYST_BLOCK).tag(BlockTags.MINEABLE_WITH_PICKAXE).defaultLoot().simpleItem()
-            .recipe((c, p) -> ShapedRecipeBuilder.shaped(RecipeCategory.MISC, c.get())
+    public static final BlockEntry<TransparentBlock> CONCENTRATOR = REGISTRATE.block("concentrator", TransparentBlock::new).defaultLang().initialProperties(() -> Blocks.AMETHYST_BLOCK).tag(BlockTags.MINEABLE_WITH_PICKAXE).defaultLoot()
+            .simpleItem().recipe((c, p) -> ShapedRecipeBuilder.shaped(RecipeCategory.MISC, c.get())
+                    .pattern("0_|")
+                    .pattern("00_")
+                    .pattern("000")
+                    .define('|', AllItems.STURDY_SHEET).define('_', PropulsionItems.PLATINUM_SHEET.get()).define('0', ArmoredItems.FOCAL_PRISM)
+                    .unlockedBy("has_ingredient", RegistrateRecipeProvider.has(ArmoredItems.FOCAL_PRISM)).save(p)).register();
+    public static final BlockEntry<TransparentBlock> DIFFUSER = REGISTRATE.block("diffuser", TransparentBlock::new).defaultLang().initialProperties(() -> Blocks.AMETHYST_BLOCK).tag(BlockTags.MINEABLE_WITH_PICKAXE).defaultLoot()
+            .simpleItem().recipe((c, p) -> ShapedRecipeBuilder.shaped(RecipeCategory.MISC, c.get())
                     .pattern("|_0")
                     .pattern("_00")
                     .pattern("000")
@@ -89,39 +90,39 @@ public class ArmoredBlocks
             .transform(cannonBlock(false)).transform(slidingBreech("sliding_breech/bronze_laser")).transform(CBCCfgStress.setImpact(12.0F)).loot(CBCBuilderTransformers.bronzeScrapLoot(10)).register();
     public static final BlockEntry<LaserTubeBlock> STEEL_LASER_BARREL = REGISTRATE.block("steel_laser_barrel", (p) -> LaserTubeBlock.verySmall(p, CBCBigCannonMaterials.STEEL))
             .transform(strongCannonBlock(true)).transform(CBCBuilderTransformers.cannonBarrel("steel_laser", true)).loot(CBCBuilderTransformers.steelScrapLoot(10))
-            .onRegister(CreateRegistrate.connectedTextures(() -> new BuiltUpCannonCTBehavior(CBCSpriteShifts.STEEL_CANNON_BARREL))).item(LaserCannonBlockItem::new).build().register();
+            .onRegister(CreateRegistrate.connectedTextures(() -> new LaserBuiltUpCannonCTBehavior(ArmoredSpriteShift.STEEL_LASER_BARREL))).item(LaserCannonBlockItem::new).build().register();
     public static final BlockEntry<LaserTubeBlock> BUILT_UP_STEEL_LASER_BARREL = REGISTRATE.block("built_up_steel_laser_barrel", (p) -> LaserTubeBlock.small(p, CBCBigCannonMaterials.STEEL))
             .transform(strongCannonBlock(true)).transform(CBCBuilderTransformers.builtUpCannonBarrel("steel_laser", true)).loot(CBCBuilderTransformers.steelScrapLoot(10))
-            .onRegister(CreateRegistrate.connectedTextures(() -> new BuiltUpCannonCTBehavior(CBCSpriteShifts.BUILT_UP_STEEL_CANNON_BARREL))).item(LaserCannonBlockItem::new).build().register();
+            .onRegister(CreateRegistrate.connectedTextures(() -> new LaserBuiltUpCannonCTBehavior(ArmoredSpriteShift.BUILT_UP_STEEL_LASER_BARREL))).item(LaserCannonBlockItem::new).build().register();
     public static final BlockEntry<LaserTubeBlock> STEEL_LASER_CHAMBEBR = REGISTRATE.block("steel_laser_chamber", (p) -> LaserTubeBlock.medium(p, CBCBigCannonMaterials.STEEL))
             .transform(strongCannonBlock(true)).transform(CBCBuilderTransformers.cannonChamber("steel_laser", true)).loot(CBCBuilderTransformers.steelScrapLoot(10))
-            .onRegister(CreateRegistrate.connectedTextures(() -> new BuiltUpCannonCTBehavior(CBCSpriteShifts.STEEL_CANNON_CHAMBER))).item(LaserCannonBlockItem::new).build().register();
+            .onRegister(CreateRegistrate.connectedTextures(() -> new LaserBuiltUpCannonCTBehavior(ArmoredSpriteShift.STEEL_LASER_CHAMBER))).item(LaserCannonBlockItem::new).build().register();
     public static final BlockEntry<LaserTubeBlock> BUILT_UP_STEEL_LASER_CHAMBEBR = REGISTRATE.block("built_up_steel_laser_chamber", (p) -> LaserTubeBlock.large(p, CBCBigCannonMaterials.STEEL))
             .transform(strongCannonBlock(true)).transform(CBCBuilderTransformers.builtUpCannonChamber("steel_laser", true)).loot(CBCBuilderTransformers.steelScrapLoot(10))
-            .onRegister(CreateRegistrate.connectedTextures(() -> new BuiltUpCannonCTBehavior(CBCSpriteShifts.BUILT_UP_STEEL_CANNON_CHAMBER))).item(LaserCannonBlockItem::new).build().register();
+            .onRegister(CreateRegistrate.connectedTextures(() -> new LaserBuiltUpCannonCTBehavior(ArmoredSpriteShift.BUILT_UP_STEEL_LASER_CHAMBER))).item(LaserCannonBlockItem::new).build().register();
     public static final BlockEntry<LaserTubeBlock> THICK_STEEL_LASER_CHAMBEBR = REGISTRATE.block("thick_steel_laser_chamber", (p) -> LaserTubeBlock.veryLarge(p, CBCBigCannonMaterials.STEEL))
             .transform(strongCannonBlock(true)).transform(CBCBuilderTransformers.thickCannonChamber("steel_laser", true)).loot(CBCBuilderTransformers.steelScrapLoot(10))
-            .onRegister(CreateRegistrate.connectedTextures(() -> new BuiltUpCannonCTBehavior(CBCSpriteShifts.THICK_STEEL_CANNON_CHAMBER))).item(LaserCannonBlockItem::new).build().register();
+            .onRegister(CreateRegistrate.connectedTextures(() -> new LaserBuiltUpCannonCTBehavior(ArmoredSpriteShift.THICK_STEEL_LASER_CHAMBER))).item(LaserCannonBlockItem::new).build().register();
     public static final BlockEntry<LaserSlidingBreechBlock> STEEL_LASER_SLIDING_BREECH = REGISTRATE.block("steel_laser_sliding_breech", (p) -> new LaserSlidingBreechBlock(p, CBCBigCannonMaterials.STEEL))
             .transform(strongCannonBlock(false)).transform(slidingBreech("sliding_breech/steel_laser")).transform(CBCCfgStress.setImpact(32.0F)).loot(CBCBuilderTransformers.steelScrapLoot(10))
-            .onRegister(CreateRegistrate.connectedTextures(() -> new SlidingBreechCTBehavior(CBCSpriteShifts.STEEL_SLIDING_BREECH_SIDE, CBCSpriteShifts.STEEL_SLIDING_BREECH_SIDE_HOLE))).register();
+            .onRegister(CreateRegistrate.connectedTextures(() -> new LaserSlidingBreechCTBehavior(ArmoredSpriteShift.STEEL_LASER_SLIDING_BREECH_SIDE, ArmoredSpriteShift.STEEL_LASER_SLIDING_BREECH_SIDE_HOLE))).register();
     public static final BlockEntry<LaserScrewBreechBlock> STEEL_LASER_SCREW_BREECH = REGISTRATE.block("steel_laser_screw_breech", (p) -> new LaserScrewBreechBlock(p, CBCBigCannonMaterials.STEEL))
             .transform(strongCannonBlock(false)).transform(screwBreech("screw_breech/steel_laser")).transform(CBCCfgStress.setImpact(16.0F)).loot(CBCBuilderTransformers.steelScrapLoot(10)).register();
     public static final BlockEntry<LaserTubeBlock> NETHERSTEEL_LASER_BARREL = REGISTRATE.block("nethersteel_laser_barrel", (p) -> LaserTubeBlock.verySmall(p, CBCBigCannonMaterials.NETHERSTEEL))
             .transform(strongCannonBlock(true)).transform(CBCBuilderTransformers.cannonBarrel("nethersteel_laser", true)).loot(CBCBuilderTransformers.nethersteelScrapLoot(10))
-            .onRegister(CreateRegistrate.connectedTextures(() -> new BuiltUpCannonCTBehavior(CBCSpriteShifts.NETHERSTEEL_CANNON_BARREL))).item(LaserCannonBlockItem::new).build().register();
+            .onRegister(CreateRegistrate.connectedTextures(() -> new LaserBuiltUpCannonCTBehavior(ArmoredSpriteShift.NETHERSTEEL_LASER_BARREL))).item(LaserCannonBlockItem::new).build().register();
     public static final BlockEntry<LaserTubeBlock> BUILT_UP_NETHERSTEEL_LASER_BARREL = REGISTRATE.block("built_up_nethersteel_laser_barrel", (p) -> LaserTubeBlock.small(p, CBCBigCannonMaterials.NETHERSTEEL))
             .transform(strongCannonBlock(true)).transform(CBCBuilderTransformers.builtUpCannonBarrel("nethersteel_laser", true)).loot(CBCBuilderTransformers.nethersteelScrapLoot(10))
-            .onRegister(CreateRegistrate.connectedTextures(() -> new BuiltUpCannonCTBehavior(CBCSpriteShifts.BUILT_UP_NETHERSTEEL_CANNON_BARREL))).item(LaserCannonBlockItem::new).build().register();
-    public static final BlockEntry<LaserTubeBlock> NETHERSTEEL_LASER_CHAMBEBR = REGISTRATE.block("nethersteel_laser_chamber", (p) -> LaserTubeBlock.medium(p, CBCBigCannonMaterials.NETHERSTEEL))
+            .onRegister(CreateRegistrate.connectedTextures(() -> new LaserBuiltUpCannonCTBehavior(ArmoredSpriteShift.BUILT_UP_NETHERSTEEL_LASER_BARREL))).item(LaserCannonBlockItem::new).build().register();
+    public static final BlockEntry<LaserTubeBlock> NETHERSTEEL_LASER_CHAMBER = REGISTRATE.block("nethersteel_laser_chamber", (p) -> LaserTubeBlock.medium(p, CBCBigCannonMaterials.NETHERSTEEL))
             .transform(strongCannonBlock(true)).transform(CBCBuilderTransformers.cannonChamber("nethersteel_laser", true)).loot(CBCBuilderTransformers.nethersteelScrapLoot(10))
-            .onRegister(CreateRegistrate.connectedTextures(() -> new BuiltUpCannonCTBehavior(CBCSpriteShifts.NETHERSTEEL_CANNON_CHAMBER))).item(LaserCannonBlockItem::new).build().register();
-    public static final BlockEntry<LaserTubeBlock> BUILT_UP_NETHERSTEEL_LASER_CHAMBEBR = REGISTRATE.block("built_up_nethersteel_laser_chamber", (p) -> LaserTubeBlock.large(p, CBCBigCannonMaterials.NETHERSTEEL))
+            .onRegister(CreateRegistrate.connectedTextures(() -> new LaserBuiltUpCannonCTBehavior(ArmoredSpriteShift.NETHERSTEEL_LASER_CHAMBER))).item(LaserCannonBlockItem::new).build().register();
+    public static final BlockEntry<LaserTubeBlock> BUILT_UP_NETHERSTEEL_LASER_CHAMBER = REGISTRATE.block("built_up_nethersteel_laser_chamber", (p) -> LaserTubeBlock.large(p, CBCBigCannonMaterials.NETHERSTEEL))
             .transform(strongCannonBlock(true)).transform(CBCBuilderTransformers.builtUpCannonChamber("nethersteel_laser", true)).loot(CBCBuilderTransformers.nethersteelScrapLoot(10))
-            .onRegister(CreateRegistrate.connectedTextures(() -> new BuiltUpCannonCTBehavior(CBCSpriteShifts.BUILT_UP_NETHERSTEEL_CANNON_CHAMBER))).item(LaserCannonBlockItem::new).build().register();
-    public static final BlockEntry<LaserTubeBlock> THICK_NETHERSTEEL_LASER_CHAMBEBR = REGISTRATE.block("thick_nethersteel_laser_chamber", (p) -> LaserTubeBlock.veryLarge(p, CBCBigCannonMaterials.NETHERSTEEL))
+            .onRegister(CreateRegistrate.connectedTextures(() -> new LaserBuiltUpCannonCTBehavior(ArmoredSpriteShift.BUILT_UP_NETHERSTEEL_LASER_CHAMBER))).item(LaserCannonBlockItem::new).build().register();
+    public static final BlockEntry<LaserTubeBlock> THICK_NETHERSTEEL_LASER_CHAMBER = REGISTRATE.block("thick_nethersteel_laser_chamber", (p) -> LaserTubeBlock.veryLarge(p, CBCBigCannonMaterials.NETHERSTEEL))
             .transform(strongCannonBlock(true)).transform(CBCBuilderTransformers.thickCannonChamber("nethersteel_laser", true)).loot(CBCBuilderTransformers.nethersteelScrapLoot(10))
-            .onRegister(CreateRegistrate.connectedTextures(() -> new BuiltUpCannonCTBehavior(CBCSpriteShifts.THICK_NETHERSTEEL_CANNON_CHAMBER))).item(LaserCannonBlockItem::new).build().register();
+            .onRegister(CreateRegistrate.connectedTextures(() -> new LaserBuiltUpCannonCTBehavior(ArmoredSpriteShift.THICK_NETHERSTEEL_LASER_CHAMBER))).item(LaserCannonBlockItem::new).build().register();
     public static final BlockEntry<LaserScrewBreechBlock> NETHERSTEEL_LASER_SCREW_BREECH = REGISTRATE.block("nethersteel_laser_screw_breech", (p) -> new LaserScrewBreechBlock(p, CBCBigCannonMaterials.NETHERSTEEL))
             .transform(strongCannonBlock(false)).transform(screwBreech("screw_breech/nethersteel_laser")).transform(CBCCfgStress.setImpact(40.0F)).loot(CBCBuilderTransformers.nethersteelScrapLoot(10)).register();
 
@@ -134,13 +135,13 @@ public class ArmoredBlocks
     public static <T extends Block, P> NonNullUnaryOperator<BlockBuilder<T, P>> cannonBlock(boolean canPassThrough)
     {
         NonNullUnaryOperator<BlockBuilder<T, P>> transform = (b) -> b.properties((p) -> p.strength(5.0F, 6.0F)).properties((p) -> p.sound(SoundType.NETHERITE_BLOCK))
-                .properties((p) -> p.requiresCorrectToolForDrops()).tag(BlockTags.MINEABLE_WITH_PICKAXE).tag(BlockTags.NEEDS_IRON_TOOL);
+                .properties(BlockBehaviour.Properties::requiresCorrectToolForDrops).tag(BlockTags.MINEABLE_WITH_PICKAXE).tag(BlockTags.NEEDS_IRON_TOOL);
         return canPassThrough ? transform.andThen((b) -> b.tag(CBCTags.CBCBlockTags.DRILL_CAN_PASS_THROUGH)) : transform;
     }
     public static <T extends Block, P> NonNullUnaryOperator<BlockBuilder<T, P>> strongCannonBlock(boolean canPassThrough)
     {
         NonNullUnaryOperator<BlockBuilder<T, P>> transform = (b) -> b.properties((p) -> p.strength(50.0F, 1200.0F)).properties((p) -> p.sound(SoundType.NETHERITE_BLOCK))
-                .properties((p) -> p.requiresCorrectToolForDrops()).tag(BlockTags.MINEABLE_WITH_PICKAXE).tag(BlockTags.NEEDS_DIAMOND_TOOL);
+                .properties(BlockBehaviour.Properties::requiresCorrectToolForDrops).tag(BlockTags.MINEABLE_WITH_PICKAXE).tag(BlockTags.NEEDS_DIAMOND_TOOL);
         return canPassThrough ? transform.andThen((b) -> b.tag(CBCTags.CBCBlockTags.DRILL_CAN_PASS_THROUGH)) : transform;
     }
 
@@ -158,7 +159,7 @@ public class ArmoredBlocks
         return (b) ->
         {
             SlidingBreechBlockGen gen = Objects.requireNonNull(SlidingBreechBlockGen.create(pathAndMaterial));
-            BlockBuilder<T, P> builder = b.properties(BlockBehaviour.Properties::noOcclusion).onRegister(t -> {ItemBlockRenderTypes.setRenderLayer(t, RenderType.cutoutMipped());}).blockstate(gen::generate);
+            BlockBuilder<T, P> builder = b.properties(BlockBehaviour.Properties::noOcclusion).blockstate(gen::generate);
             builder = builder.item((t, p) -> new LaserCannonBlockItem(t, p)).model((c, p) -> p.getBuilder(c.getName()).parent(p.getExistingFile(itemBaseLoc))
                     .texture("hole", holeLoc).texture("side", sideLoc).texture("side_hole", sideHoleLoc).texture("inside", insideLoc).texture("breechblock_top", breechblockTopLoc).texture("breechblock_end", breechblockEndLoc)
                     .texture("breechblock_side", breechblockSideLoc).texture("breechblock_bottom", breechblockBottomLoc)).build();
@@ -175,7 +176,7 @@ public class ArmoredBlocks
         ResourceLocation lockLoc = CreateBigCannons.resource("block/" + pathAndMaterial + "_screw_lock");
         return (b) ->
         {
-            BlockBuilder<T, P> builder = b.properties(BlockBehaviour.Properties::noOcclusion).onRegister(t -> {ItemBlockRenderTypes.setRenderLayer(t, RenderType.cutoutMipped());});
+            BlockBuilder<T, P> builder = b.properties(BlockBehaviour.Properties::noOcclusion);
             builder = builder.blockstate((c, p) -> p.directionalBlock(c.get(), p.models().withExistingParent(c.getName(), baseLoc)
                     .texture("side", sideLoc).texture("top", topLoc).texture("bottom", bottomLoc).texture("particle", topLoc)));
             builder = builder.item((t, p) -> new LaserCannonBlockItem(t, p)).model((c, p) -> p.getBuilder(c.getName()).parent(p.getExistingFile(itemBaseLoc))

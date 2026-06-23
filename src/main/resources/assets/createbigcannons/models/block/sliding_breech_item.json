@@ -1,5 +1,6 @@
 {
 	"credit": "Made with Blockbench",
+	"render_type": "minecraft:cutout_mipped",
 	"parent": "minecraft:block/block",
 	"textures": {
 		"8": "create:block/axis",

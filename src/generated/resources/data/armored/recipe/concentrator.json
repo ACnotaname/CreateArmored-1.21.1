@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "0": {
+      "item": "armored:focal_prism"
+    },
+    "_": {
+      "item": "createpropulsion:platinum_sheet"
+    },
+    "|": {
+      "item": "create:sturdy_sheet"
+    }
+  },
+  "pattern": [
+    "0_|",
+    "00_",
+    "000"
+  ],
+  "result": {
+    "count": 1,
+    "id": "armored:concentrator"
+  }
+}
