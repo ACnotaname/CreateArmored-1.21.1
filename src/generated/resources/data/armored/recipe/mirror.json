@@ -1,0 +1,20 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "-": {
+      "item": "minecraft:glass_pane"
+    },
+    "_": {
+      "item": "createpropulsion:platinum_sheet"
+    }
+  },
+  "pattern": [
+    "-",
+    "_"
+  ],
+  "result": {
+    "count": 1,
+    "id": "armored:mirror"
+  }
+}

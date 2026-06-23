@@ -14,6 +14,8 @@ import net.acnotaname.armored.CreateArmored;
 import net.acnotaname.armored.content.FiberOpticsBlock;
 import net.acnotaname.armored.content.energies.laser.cannon.*;
 import net.acnotaname.armored.content.energies.laser.munitions.LaserBlock;
+import net.acnotaname.armored.content.energies.laser.munitions.LaserLensBlock;
+import net.acnotaname.armored.content.energies.laser.munitions.LightWaveBlock;
 import net.minecraft.data.recipes.RecipeCategory;
 import net.minecraft.data.recipes.ShapedRecipeBuilder;
 import net.minecraft.resources.ResourceLocation;
@@ -47,14 +49,14 @@ public class ArmoredBlocks
                     .define('|', ArmoredItems.FIBERGLASS).define('0', Items.REDSTONE)
                     .unlockedBy("has_ingredient", RegistrateRecipeProvider.has(ArmoredItems.FIBERGLASS)).save(p)).register();
 
-    public static final BlockEntry<TransparentBlock> CONCENTRATOR = REGISTRATE.block("concentrator", TransparentBlock::new).defaultLang().initialProperties(() -> Blocks.AMETHYST_BLOCK).tag(BlockTags.MINEABLE_WITH_PICKAXE).defaultLoot()
+    public static final BlockEntry<LaserLensBlock> CONCENTRATOR = REGISTRATE.block("concentrator", LaserLensBlock::new).defaultLang().initialProperties(() -> Blocks.AMETHYST_BLOCK).tag(BlockTags.MINEABLE_WITH_PICKAXE).defaultLoot()
             .simpleItem().recipe((c, p) -> ShapedRecipeBuilder.shaped(RecipeCategory.MISC, c.get())
                     .pattern("0_|")
                     .pattern("00_")
                     .pattern("000")
                     .define('|', AllItems.STURDY_SHEET).define('_', PropulsionItems.PLATINUM_SHEET.get()).define('0', ArmoredItems.FOCAL_PRISM)
                     .unlockedBy("has_ingredient", RegistrateRecipeProvider.has(ArmoredItems.FOCAL_PRISM)).save(p)).register();
-    public static final BlockEntry<TransparentBlock> DIFFUSER = REGISTRATE.block("diffuser", TransparentBlock::new).defaultLang().initialProperties(() -> Blocks.AMETHYST_BLOCK).tag(BlockTags.MINEABLE_WITH_PICKAXE).defaultLoot()
+    public static final BlockEntry<LaserLensBlock> DIFFUSER = REGISTRATE.block("diffuser", LaserLensBlock::new).defaultLang().initialProperties(() -> Blocks.AMETHYST_BLOCK).tag(BlockTags.MINEABLE_WITH_PICKAXE).defaultLoot()
             .simpleItem().recipe((c, p) -> ShapedRecipeBuilder.shaped(RecipeCategory.MISC, c.get())
                     .pattern("|_0")
                     .pattern("_00")
@@ -62,7 +64,8 @@ public class ArmoredBlocks
                     .define('|', AllItems.STURDY_SHEET).define('_', PropulsionItems.PLATINUM_SHEET.get()).define('0', ArmoredItems.AFOCAL_PRISM)
                     .unlockedBy("has_ingredient", RegistrateRecipeProvider.has(ArmoredItems.AFOCAL_PRISM)).save(p)).register();
 
-    public static final BlockEntry<LaserBlock> LASER = REGISTRATE.block("laser", LaserBlock::new).transform(CBCBuilderTransformers.projectile("projectile/he_shell")).register();
+    public static final BlockEntry<LaserBlock> LASER_PROJECTILE = REGISTRATE.block("laser_projectile", LaserBlock::new).transform(CBCBuilderTransformers.projectile("projectile/he_shell")).register();
+    public static final BlockEntry<LightWaveBlock> LIGHT_WAVE_PROJECTILE = REGISTRATE.block("light_wave_projectile", LightWaveBlock::new).transform(CBCBuilderTransformers.projectile("projectile/he_shell")).register();
 
     public static final BlockEntry<LaserTubeBlock> LOG_LASER_CHAMBER = REGISTRATE.block("log_laser_chamber", (p) -> LaserTubeBlock.medium(p, CBCBigCannonMaterials.LOG))
             .transform(logCannonBlock(true)).transform(CBCBuilderTransformers.cannonChamber("log_laser", true)).item(LaserCannonBlockItem::new).build().register();

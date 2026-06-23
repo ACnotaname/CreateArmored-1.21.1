@@ -6,7 +6,7 @@ import net.acnotaname.armored.index.ArmoredEntities;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.level.block.DirectionalBlock;
 import net.minecraft.world.level.block.entity.BlockEntityType;
-import rbasamoyai.createbigcannons.munitions.big_cannon.FuzedBlockEntity;
+import rbasamoyai.createbigcannons.munitions.big_cannon.BigCannonProjectileBlockEntity;
 import rbasamoyai.createbigcannons.munitions.big_cannon.InertProjectileBlock;
 import rbasamoyai.createbigcannons.munitions.big_cannon.ProjectileBlock;
 import rbasamoyai.createbigcannons.munitions.big_cannon.propellant.IntegratedPropellantProjectile;
@@ -15,19 +15,26 @@ public class LaserBlock extends InertProjectileBlock implements IntegratedPropel
 {
     private static final MapCodec<ProjectileBlock> CODEC = simpleCodec(LaserBlock::new);
 
-    private int chargePower = 2;
-    private int stressOnCannon = 1;
-    private int spread = 2;
+    private static final int INITIAL_POWER = 2;
+    private static final int INITIAL_STRESS = 1;
+    private static final int INITIAL_SPREAD = 2;
+
+    private int chargePower;
+    private int stressOnCannon;
+    private int spread;
 
     public LaserBlock(Properties properties)
     {
         super(properties);
+        chargePower = INITIAL_POWER;
+        stressOnCannon = INITIAL_STRESS;
+        spread = INITIAL_SPREAD;
     }
 
     @Override
     public EntityType<? extends LaserProjectile> getAssociatedEntityType()
     {
-        return ArmoredEntities.LASER_PROJECTILE.get();
+        return ArmoredEntities.INERT_PROJECTILE.get();
     }
 
     @Override
@@ -37,9 +44,9 @@ public class LaserBlock extends InertProjectileBlock implements IntegratedPropel
     }
 
     @Override
-    public BlockEntityType<? extends FuzedBlockEntity> getBlockEntityType()
+    public BlockEntityType<? extends BigCannonProjectileBlockEntity> getBlockEntityType()
     {
-        return ArmoredBlockEntities.LASER_BLOCK.get();
+        return ArmoredBlockEntities.LASER_PROJECTILE.get();
     }
 
     @Override
@@ -73,5 +80,27 @@ public class LaserBlock extends InertProjectileBlock implements IntegratedPropel
     public void setSpread(int spread)
     {
         this.spread = spread;
+    }
+
+    public void bumpChargePower()
+    {
+        setChargePower(chargePower + INITIAL_POWER);;
+    }
+
+    public void bumpStressOnCannon()
+    {
+       setStressOnCannon(stressOnCannon + INITIAL_STRESS);
+    }
+
+    public void bumpSpread()
+    {
+        setSpread(spread + INITIAL_SPREAD);
+    }
+
+    public void bumpAll()
+    {
+        bumpChargePower();
+        bumpStressOnCannon();
+        bumpSpread();
     }
 }

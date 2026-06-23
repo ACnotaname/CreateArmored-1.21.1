@@ -17,5 +17,5 @@
       "rolls": 1.0
     }
   ],
-  "random_sequence": "armored:blocks/laser"
+  "random_sequence": "armored:blocks/light_wave_projectile"
 }

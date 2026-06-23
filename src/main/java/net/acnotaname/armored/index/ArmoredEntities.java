@@ -21,7 +21,7 @@ public class ArmoredEntities
 {
     private static final SimulatedRegistrate REGISTRATE = CreateArmored.getRegistrate();
 
-    public static final EntityEntry<LaserProjectile> LASER_PROJECTILE = cannonProjectile("laser_projectile", LaserProjectile::new, CBCMunitionPropertiesHandlers.INERT_BIG_CANNON_PROJECTILE);
+    public static final EntityEntry<LaserProjectile> INERT_PROJECTILE = cannonProjectile("inert_projectile", LaserProjectile::new, CBCMunitionPropertiesHandlers.INERT_BIG_CANNON_PROJECTILE);
 
     private static <T extends AbstractBigCannonProjectile> EntityEntry<T> cannonProjectile(String id, EntityType.EntityFactory<T> factory, PropertiesTypeHandler<EntityType<?>, ?> handler)
     {

@@ -10,6 +10,7 @@ import net.acnotaname.armored.CreateArmored;
 import net.minecraft.data.recipes.RecipeCategory;
 import net.minecraft.data.recipes.ShapedRecipeBuilder;
 import net.minecraft.world.item.Item;
+import net.minecraft.world.level.block.Blocks;
 
 public class ArmoredItems
 {
@@ -18,6 +19,11 @@ public class ArmoredItems
     public static final ItemEntry<SequencedAssemblyItem> UNPROCESSED_FIBERGLASS = REGISTRATE.item("unprocessed_fiberglass", SequencedAssemblyItem::new).defaultLang()
             .transform(CreativeTabItemTransforms.VisibilityType.INVISIBLE.applyItem()).register();
     public static final ItemEntry<Item> FIBERGLASS = REGISTRATE.item("fiberglass", Item::new).defaultLang().register();
+    public static final ItemEntry<Item> MIRROR = REGISTRATE.item("mirror", Item::new).defaultLang().recipe((c, p) -> ShapedRecipeBuilder.shaped(RecipeCategory.MISC, c.get())
+            .pattern("-")
+            .pattern("_")
+            .define('-', Blocks.GLASS_PANE).define('_', PropulsionItems.PLATINUM_SHEET.get())
+            .unlockedBy("has_ingredient", RegistrateRecipeProvider.has(PropulsionItems.PLATINUM_SHEET.get())).save(p)).register();
 
     public static final ItemEntry<Item> POLISHED_AMETHYST = REGISTRATE.item("polished_amethyst", Item::new).defaultLang().register();
     public static final ItemEntry<Item> FOCAL_PRISM = REGISTRATE.item("focal_prism", Item::new).defaultLang().recipe((c, p) -> ShapedRecipeBuilder.shaped(RecipeCategory.MISC, c.get())

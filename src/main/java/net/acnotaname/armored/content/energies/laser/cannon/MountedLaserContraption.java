@@ -88,13 +88,16 @@ public class MountedLaserContraption extends AbstractMountedCannonContraption
     {
         BlockState startState = level.getBlockState(pos);
         Block block = startState.getBlock();
-        if (!(block instanceof LaserCannonBlock startCannon)) {
+        if (!(block instanceof LaserCannonBlock startCannon))
+        {
             return false;
-        } else if (!startCannon.isComplete(startState)) {
+        }
+        else if(!startCannon.isComplete(startState))
+        {
             throw hasIncompleteCannonBlocks(pos);
-        } else if (this.hasCannonLoaderInside(level, startState, pos)) {
-            throw cannonLoaderInsideDuringAssembly(pos);
-        } else {
+        }
+        else
+        {
             BigCannonMaterial material = startCannon.getCannonMaterial();
             BigCannonEnd startEnd = startCannon.getOpeningType(level, startState, pos);
             List<StructureTemplate.StructureBlockInfo> cannonBlocks = new ArrayList();
@@ -107,10 +110,13 @@ public class MountedLaserContraption extends AbstractMountedCannonContraption
             BlockState nextState = level.getBlockState(pos.relative(positive));
             BigCannonEnd positiveEnd = startEnd;
 
-            while(true) {
-                if (this.isValidCannonBlock(level, nextState, start.relative(positive)) && this.isConnectedToCannon(level, nextState, start.relative(positive), positive, material)) {
+            while(true)
+            {
+                if(this.isValidCannonBlock(level, nextState, start.relative(positive)) && this.isConnectedToCannon(level, nextState, start.relative(positive), positive, material))
+                {
                     start = start.relative(positive);
-                    if (!((LaserCannonBlock)nextState.getBlock()).isComplete(nextState)) {
+                    if (!((LaserCannonBlock)nextState.getBlock()).isComplete(nextState))
+                    {
                         throw hasIncompleteCannonBlocks(start);
                     }
 
@@ -118,16 +124,15 @@ public class MountedLaserContraption extends AbstractMountedCannonContraption
                     ++this.frontExtensionLength;
                     ++cannonLength;
                     positiveEnd = ((LaserCannonBlock)nextState.getBlock()).getOpeningType(level, nextState, start);
-                    if (this.hasCannonLoaderInside(level, nextState, start)) {
-                        throw cannonLoaderInsideDuringAssembly(start);
-                    }
 
                     nextState = level.getBlockState(start.relative(positive));
-                    if (cannonLength > getMaxCannonLength()) {
+                    if(cannonLength > getMaxCannonLength())
+                    {
                         throw cannonTooLarge();
                     }
 
-                    if (positiveEnd == BigCannonEnd.OPEN) {
+                    if(positiveEnd == BigCannonEnd.OPEN)
+                    {
                         continue;
                     }
                 }
@@ -137,10 +142,13 @@ public class MountedLaserContraption extends AbstractMountedCannonContraption
                 nextState = level.getBlockState(pos.relative(negative));
                 BigCannonEnd negativeEnd = startEnd;
 
-                while(true) {
-                    if (this.isValidCannonBlock(level, nextState, start.relative(negative)) && this.isConnectedToCannon(level, nextState, start.relative(negative), negative, material)) {
+                while(true)
+                {
+                    if(this.isValidCannonBlock(level, nextState, start.relative(negative)) && this.isConnectedToCannon(level, nextState, start.relative(negative), negative, material))
+                    {
                         start = start.relative(negative);
-                        if (!((LaserCannonBlock)nextState.getBlock()).isComplete(nextState)) {
+                        if(!((LaserCannonBlock)nextState.getBlock()).isComplete(nextState))
+                        {
                             throw hasIncompleteCannonBlocks(start);
                         }
 
@@ -148,22 +156,22 @@ public class MountedLaserContraption extends AbstractMountedCannonContraption
                         ++this.backExtensionLength;
                         ++cannonLength;
                         negativeEnd = ((LaserCannonBlock)nextState.getBlock()).getOpeningType(level, nextState, start);
-                        if (this.hasCannonLoaderInside(level, nextState, start)) {
-                            throw cannonLoaderInsideDuringAssembly(start);
-                        }
 
                         nextState = level.getBlockState(start.relative(negative));
-                        if (cannonLength > getMaxCannonLength()) {
+                        if(cannonLength > getMaxCannonLength())
+                        {
                             throw cannonTooLarge();
                         }
 
-                        if (negativeEnd == BigCannonEnd.OPEN) {
+                        if(negativeEnd == BigCannonEnd.OPEN)
+                        {
                             continue;
                         }
                     }
 
                     BlockPos negativeEndPos = negativeEnd == BigCannonEnd.OPEN ? start : start.relative(positive);
-                    if (positiveEnd == negativeEnd) {
+                    if(positiveEnd == negativeEnd)
+                    {
                         throw invalidCannon();
                     }
 
@@ -174,16 +182,20 @@ public class MountedLaserContraption extends AbstractMountedCannonContraption
                     this.startPos = this.startPos.subtract(pos);
                     HolderLookup.Provider registries = level.registryAccess();
 
-                    for(StructureTemplate.StructureBlockInfo blockInfo : cannonBlocks) {
+                    for(StructureTemplate.StructureBlockInfo blockInfo : cannonBlocks)
+                    {
                         BlockPos localPos = blockInfo.pos().subtract(pos);
                         StructureTemplate.StructureBlockInfo localBlockInfo = new StructureTemplate.StructureBlockInfo(localPos, blockInfo.state(), blockInfo.nbt());
                         this.getBlocks().put(localPos, localBlockInfo);
-                        if (blockInfo.nbt() != null) {
+                        if(blockInfo.nbt() != null)
+                        {
                             BlockEntity be = BlockEntity.loadStatic(localPos, blockInfo.state(), blockInfo.nbt(), registries);
                             this.presentBlockEntities.put(localPos, be);
-                            if (be instanceof IBigCannonBlockEntity) {
+                            if (be instanceof IBigCannonBlockEntity)
+                            {
                                 IBigCannonBlockEntity cbe = (IBigCannonBlockEntity)be;
-                                if ((cbe.cannonBehavior()).isWelded()) {
+                                if ((cbe.cannonBehavior()).isWelded())
+                                {
                                     this.hasWeldedPenalty = true;
                                 }
                             }
@@ -200,21 +212,6 @@ public class MountedLaserContraption extends AbstractMountedCannonContraption
     private boolean isValidCannonBlock(LevelAccessor level, BlockState state, BlockPos pos)
     {
         return state.getBlock() instanceof LaserCannonBlock;
-    }
-
-    //TODO Remove when redundant
-    private boolean hasCannonLoaderInside(LevelAccessor level, BlockState state, BlockPos pos)
-    {
-        BlockEntity be = level.getBlockEntity(pos);
-        if(be instanceof IBigCannonBlockEntity cannon)
-        {
-            BlockState containedState = (cannon.cannonBehavior()).block().state();
-            return IBigCannonBlockEntity.isValidLoader(null, new StructureTemplate.StructureBlockInfo(BlockPos.ZERO, containedState, null));
-        }
-        else
-        {
-            return false;
-        }
     }
 
     private boolean isConnectedToCannon(LevelAccessor level, BlockState state, BlockPos pos, Direction connection, BigCannonMaterial material)
@@ -284,7 +281,7 @@ public class MountedLaserContraption extends AbstractMountedCannonContraption
         boolean canFail = !(Boolean) CBCConfigs.server().failure.disableAllFailure.get();
         float spreadSub = this.cannonMaterial.properties().spreadReductionPerBarrel();
         PropellantContext propelCtx = new PropellantContext();
-        List<StructureTemplate.StructureBlockInfo> projectileBlocks = new ArrayList();
+        List<StructureTemplate.StructureBlockInfo> projectileBlocks = new ArrayList<>();
         AbstractBigCannonProjectile projectile = null;
         BlockPos assemblyPos = null;
         float minimumSpread = this.cannonMaterial.properties().minimumSpread();

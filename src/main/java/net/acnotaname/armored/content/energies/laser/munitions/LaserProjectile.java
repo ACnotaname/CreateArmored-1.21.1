@@ -51,7 +51,7 @@ public class LaserProjectile extends AbstractBigCannonProjectile
     @Override
     public BlockState getRenderedBlockState()
     {
-        return ArmoredBlocks.LASER.getDefaultState().setValue(BlockStateProperties.FACING, Direction.NORTH);
+        return ArmoredBlocks.LASER_PROJECTILE.getDefaultState().setValue(BlockStateProperties.FACING, Direction.NORTH);
     }
 
     @Override
