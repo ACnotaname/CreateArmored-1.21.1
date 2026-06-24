@@ -34,6 +34,7 @@ import rbasamoyai.createbigcannons.munitions.ProjectileDamageHooks;
 import rbasamoyai.createbigcannons.munitions.big_cannon.AbstractBigCannonProjectile;
 import rbasamoyai.createbigcannons.munitions.big_cannon.config.BigCannonProjectilePropertiesComponent;
 import rbasamoyai.createbigcannons.munitions.big_cannon.config.InertBigCannonProjectileProperties;
+import rbasamoyai.createbigcannons.munitions.big_cannon.propellant.IntegratedPropellantProjectile;
 import rbasamoyai.createbigcannons.munitions.config.components.BallisticPropertiesComponent;
 import rbasamoyai.createbigcannons.munitions.config.components.EntityDamagePropertiesComponent;
 import rbasamoyai.createbigcannons.network.ClientboundPlayBlockHitEffectPacket;
@@ -41,11 +42,48 @@ import rbasamoyai.createbigcannons.utils.CBCUtils;
 
 import java.util.Map;
 
-public class LaserProjectile extends AbstractBigCannonProjectile
+public class LaserProjectile extends AbstractBigCannonProjectile  implements IntegratedPropellantProjectile
 {
+    //TODO Replace hardcode with property reading
+    private static final int INITIAL_POWER = 2;
+    private static final int INITIAL_STRESS = 1;
+    private static final int INITIAL_SPREAD = 2;
+
+    private int chargePower;
+    private int stressOnCannon;
+    private int spread;
+
     public LaserProjectile(EntityType<? extends AbstractBigCannonProjectile> type, Level level)
     {
         super(type, level);
+        chargePower = INITIAL_POWER;
+        stressOnCannon = INITIAL_STRESS;
+        spread = INITIAL_SPREAD;
+    }
+
+    @Override
+    public float getChargePower()
+    {
+        return chargePower;
+    }
+
+    @Override
+    public float getStressOnCannon()
+    {
+        return stressOnCannon;
+    }
+
+    @Override
+    public float getSpread()
+    {
+        return spread;
+    }
+
+    public void bump()
+    {
+        this.chargePower = this.chargePower + INITIAL_POWER;
+        this.stressOnCannon = this.stressOnCannon + INITIAL_STRESS;
+        this.spread = this.spread + INITIAL_SPREAD;
     }
 
     @Override
@@ -72,6 +110,7 @@ public class LaserProjectile extends AbstractBigCannonProjectile
         return getAllProperties().ballistics();
     }
 
+    //TODO HAve it return IntegratedPropellantProjectile properties too
     protected InertBigCannonProjectileProperties getAllProperties()
     {
         return CBCMunitionPropertiesHandlers.INERT_BIG_CANNON_PROJECTILE.getPropertiesOf(this);

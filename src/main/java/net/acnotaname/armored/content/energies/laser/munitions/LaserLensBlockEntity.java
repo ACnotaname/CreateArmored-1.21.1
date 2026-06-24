@@ -76,16 +76,9 @@ public class LaserLensBlockEntity extends BlockEntity
                     {
                         laserLensBlockEntity.ticksSince = 0;
                         StructureTemplate.StructureBlockInfo block = bigCannonBehavior.block();
-                        if(block != BigCannonBehavior.EMPTY && block.state().getBlock() != Blocks.AIR)
+                        if(block != BigCannonBehavior.EMPTY && block.state().getBlock() instanceof LaserBlock)
                         {
-                            if(block.state().getBlock() instanceof LightWaveBlock lightWaveBlock)
-                            {
-                                lightWaveBlock.bumpAll();
-                            }
-                            else if(block.state().getBlock() instanceof LaserBlock laserBlock)
-                            {
-                                laserBlock.bumpAll();
-                            }
+                            bigCannonBehavior.loadBlock(new StructureTemplate.StructureBlockInfo(BlockPos.ZERO, LaserBlock.bump(block.state()), new CompoundTag()));
                         }
                         else
                         {
@@ -93,7 +86,7 @@ public class LaserLensBlockEntity extends BlockEntity
                             state = laserLensBlockEntity.lightWave ? ArmoredBlocks.LIGHT_WAVE_PROJECTILE.getDefaultState().setValue(ProjectileBlock.FACING, hitState.getValue(ProjectileBlock.FACING)) : ArmoredBlocks.LASER_PROJECTILE.getDefaultState().setValue(ProjectileBlock.FACING, hitState.getValue(ProjectileBlock.FACING));
                             bigCannonBehavior.loadBlock(new StructureTemplate.StructureBlockInfo(BlockPos.ZERO, state, new CompoundTag()));
                         }
-                        if(bigCannonBehavior.block() != BigCannonBehavior.EMPTY)
+                        if(block != BigCannonBehavior.EMPTY)
                         {
                             level.playSound(null, hitPos, SoundEvents.ANVIL_PLACE, SoundSource.BLOCKS);
                         }

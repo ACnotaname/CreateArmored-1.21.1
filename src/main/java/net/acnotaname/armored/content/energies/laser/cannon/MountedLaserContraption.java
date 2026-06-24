@@ -1,8 +1,9 @@
 package net.acnotaname.armored.content.energies.laser.cannon;
 
-import com.google.common.collect.ImmutableList;
 import com.simibubi.create.api.contraption.ContraptionType;
 import com.simibubi.create.content.contraptions.AssemblyException;
+import net.acnotaname.armored.content.energies.laser.munitions.LaserBlock;
+import net.acnotaname.armored.content.energies.laser.munitions.LaserProjectile;
 import net.acnotaname.armored.index.ArmoredCannonContraptions;
 import net.acnotaname.armored.index.ArmoredContraptions;
 import net.minecraft.core.BlockPos;
@@ -17,6 +18,7 @@ import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelAccessor;
@@ -42,13 +44,11 @@ import rbasamoyai.createbigcannons.effects.particles.explosions.CannonBlastWaveE
 import rbasamoyai.createbigcannons.effects.particles.plumes.BigCannonPlumeParticleData;
 import rbasamoyai.createbigcannons.index.CBCBigCannonMaterials;
 import rbasamoyai.createbigcannons.index.CBCEntityTypes;
+import rbasamoyai.createbigcannons.index.CBCItems;
 import rbasamoyai.createbigcannons.index.CBCSoundEvents;
 import rbasamoyai.createbigcannons.munitions.big_cannon.AbstractBigCannonProjectile;
 import rbasamoyai.createbigcannons.munitions.big_cannon.ProjectileBlock;
-import rbasamoyai.createbigcannons.munitions.big_cannon.propellant.BigCannonPropellantBlock;
 import rbasamoyai.createbigcannons.munitions.big_cannon.propellant.IntegratedPropellantProjectile;
-import rbasamoyai.createbigcannons.munitions.config.BigCannonPropellantCompatibilities;
-import rbasamoyai.createbigcannons.munitions.config.BigCannonPropellantCompatibilityHandler;
 import rbasamoyai.createbigcannons.utils.CBCRegistryUtils;
 import rbasamoyai.createbigcannons.utils.CBCUtils;
 import rbasamoyai.ritchiesprojectilelib.RitchiesProjectileLib;
@@ -83,7 +83,6 @@ public class MountedLaserContraption extends AbstractMountedCannonContraption
         }
     }
 
-    //TODO Everything
     private boolean collectCannonBlocks(Level level, BlockPos pos) throws AssemblyException
     {
         BlockState startState = level.getBlockState(pos);
@@ -100,7 +99,7 @@ public class MountedLaserContraption extends AbstractMountedCannonContraption
         {
             BigCannonMaterial material = startCannon.getCannonMaterial();
             BigCannonEnd startEnd = startCannon.getOpeningType(level, startState, pos);
-            List<StructureTemplate.StructureBlockInfo> cannonBlocks = new ArrayList();
+            List<StructureTemplate.StructureBlockInfo> cannonBlocks = new ArrayList<>();
             cannonBlocks.add(new StructureTemplate.StructureBlockInfo(pos, startState, this.getBlockEntityNBT(level, pos)));
             int cannonLength = 1;
             Direction cannonFacing = startCannon.getFacing(startState);
@@ -115,15 +114,15 @@ public class MountedLaserContraption extends AbstractMountedCannonContraption
                 if(this.isValidCannonBlock(level, nextState, start.relative(positive)) && this.isConnectedToCannon(level, nextState, start.relative(positive), positive, material))
                 {
                     start = start.relative(positive);
-                    if (!((LaserCannonBlock)nextState.getBlock()).isComplete(nextState))
+                    if(!((LaserCannonBlock) nextState.getBlock()).isComplete(nextState))
                     {
                         throw hasIncompleteCannonBlocks(start);
                     }
 
                     cannonBlocks.add(new StructureTemplate.StructureBlockInfo(start, nextState, this.getBlockEntityNBT(level, start)));
-                    ++this.frontExtensionLength;
-                    ++cannonLength;
-                    positiveEnd = ((LaserCannonBlock)nextState.getBlock()).getOpeningType(level, nextState, start);
+                    this.frontExtensionLength++;
+                    cannonLength++;
+                    positiveEnd = ((LaserCannonBlock) nextState.getBlock()).getOpeningType(level, nextState, start);
 
                     nextState = level.getBlockState(start.relative(positive));
                     if(cannonLength > getMaxCannonLength())
@@ -147,15 +146,15 @@ public class MountedLaserContraption extends AbstractMountedCannonContraption
                     if(this.isValidCannonBlock(level, nextState, start.relative(negative)) && this.isConnectedToCannon(level, nextState, start.relative(negative), negative, material))
                     {
                         start = start.relative(negative);
-                        if(!((LaserCannonBlock)nextState.getBlock()).isComplete(nextState))
+                        if(!((LaserCannonBlock) nextState.getBlock()).isComplete(nextState))
                         {
                             throw hasIncompleteCannonBlocks(start);
                         }
 
                         cannonBlocks.add(new StructureTemplate.StructureBlockInfo(start, nextState, this.getBlockEntityNBT(level, start)));
-                        ++this.backExtensionLength;
-                        ++cannonLength;
-                        negativeEnd = ((LaserCannonBlock)nextState.getBlock()).getOpeningType(level, nextState, start);
+                        this.backExtensionLength++;
+                        cannonLength++;
+                        negativeEnd = ((LaserCannonBlock) nextState.getBlock()).getOpeningType(level, nextState, start);
 
                         nextState = level.getBlockState(start.relative(negative));
                         if(cannonLength > getMaxCannonLength())
@@ -189,12 +188,11 @@ public class MountedLaserContraption extends AbstractMountedCannonContraption
                         this.getBlocks().put(localPos, localBlockInfo);
                         if(blockInfo.nbt() != null)
                         {
-                            BlockEntity be = BlockEntity.loadStatic(localPos, blockInfo.state(), blockInfo.nbt(), registries);
-                            this.presentBlockEntities.put(localPos, be);
-                            if (be instanceof IBigCannonBlockEntity)
+                            BlockEntity blockEntity = BlockEntity.loadStatic(localPos, blockInfo.state(), blockInfo.nbt(), registries);
+                            this.presentBlockEntities.put(localPos, blockEntity);
+                            if (blockEntity instanceof IBigCannonBlockEntity cannonBlockEntity)
                             {
-                                IBigCannonBlockEntity cbe = (IBigCannonBlockEntity)be;
-                                if ((cbe.cannonBehavior()).isWelded())
+                                if ((cannonBlockEntity.cannonBehavior()).isWelded())
                                 {
                                     this.hasWeldedPenalty = true;
                                 }
@@ -216,25 +214,20 @@ public class MountedLaserContraption extends AbstractMountedCannonContraption
 
     private boolean isConnectedToCannon(LevelAccessor level, BlockState state, BlockPos pos, Direction connection, BigCannonMaterial material)
     {
-        LaserCannonBlock cBlock = (LaserCannonBlock)state.getBlock();
-        if(cBlock.getCannonMaterialInLevel(level, state, pos) != material)
+        LaserCannonBlock cannonBlock = (LaserCannonBlock)state.getBlock();
+        if(cannonBlock.getCannonMaterialInLevel(level, state, pos) != material)
         {
             return false;
         }
         else
         {
             BlockEntity blockEntity = level.getBlockEntity(pos);
-            if(blockEntity instanceof IBigCannonBlockEntity)
+            if(blockEntity instanceof IBigCannonBlockEntity cannonBlockEntity)
             {
-                IBigCannonBlockEntity cbe = (IBigCannonBlockEntity) blockEntity;
                 blockEntity = level.getBlockEntity(pos.relative(connection.getOpposite()));
-                if(blockEntity instanceof IBigCannonBlockEntity)
+                if(blockEntity instanceof IBigCannonBlockEntity otherCannonBlockEntity)
                 {
-                    IBigCannonBlockEntity cbe1 = (IBigCannonBlockEntity) blockEntity;
-                    if((cbe.cannonBehavior()).isConnectedTo(connection.getOpposite()) && (cbe1.cannonBehavior()).isConnectedTo(connection))
-                    {
-                        return true;
-                    }
+                    return (cannonBlockEntity.cannonBehavior()).isConnectedTo(connection.getOpposite()) && (otherCannonBlockEntity.cannonBehavior()).isConnectedTo(connection);
                 }
             }
             return false;
@@ -244,7 +237,7 @@ public class MountedLaserContraption extends AbstractMountedCannonContraption
     @Override
     public void onRedstoneUpdate(ServerLevel level, PitchOrientedContraptionEntity pitchOrientedContraptionEntity, boolean togglePower, int firePower, ControlPitchContraption controlPitchContraption)
     {
-        if (togglePower && firePower > 0)
+        if(togglePower && firePower > 0)
         {
             this.fireShot(level, pitchOrientedContraptionEntity);
         }
@@ -254,7 +247,7 @@ public class MountedLaserContraption extends AbstractMountedCannonContraption
     {
         BigCannonMaterialProperties properties = this.cannonMaterial.properties();
         StructureTemplate.StructureBlockInfo breech = this.blocks.get(this.startPos.relative(this.initialOrientation.getOpposite()));
-        if (breech == null)
+        if(breech == null)
         {
             return 0;
         }
@@ -262,7 +255,7 @@ public class MountedLaserContraption extends AbstractMountedCannonContraption
         {
             int materialStrength = properties.maxSafePropellantStress();
             int maxSafeCharges = Math.min(materialStrength, BigCannonBreechStrengthHandler.getStrength(breech.state().getBlock(), materialStrength));
-            if (this.hasWeldedPenalty)
+            if(this.hasWeldedPenalty)
             {
                 maxSafeCharges -= properties.weldStressPenalty();
             }
@@ -274,344 +267,189 @@ public class MountedLaserContraption extends AbstractMountedCannonContraption
     public void fireShot(ServerLevel level, PitchOrientedContraptionEntity pitchOrientedContraptionEntity)
     {
         ControlPitchContraption controller = pitchOrientedContraptionEntity.getController();
-        BlockPos currentPos = this.startPos.immutable();
-        int count = 0;
         RandomSource rand = level.getRandom();
+        BlockPos currentPos = fetchLoadPos(this.startPos.immutable());
         int maxSafeCharges = this.getMaxSafeCharges();
         boolean canFail = !(Boolean) CBCConfigs.server().failure.disableAllFailure.get();
         float spreadSub = this.cannonMaterial.properties().spreadReductionPerBarrel();
         PropellantContext propelCtx = new PropellantContext();
-        List<StructureTemplate.StructureBlockInfo> projectileBlocks = new ArrayList<>();
+        StructureTemplate.StructureBlockInfo containedBlockInfo = null;
         AbstractBigCannonProjectile projectile = null;
-        BlockPos assemblyPos = null;
         float minimumSpread = this.cannonMaterial.properties().minimumSpread();
         HolderLookup.Provider registries = level.registryAccess();
 
-        while(true)
+        BlockEntity blockEntity = this.presentBlockEntities.get(currentPos);
+        if(blockEntity instanceof IBigCannonBlockEntity cannonBlockEntity)
         {
-            BlockEntity blockEntity = this.presentBlockEntities.get(currentPos);
-            if(blockEntity instanceof IBigCannonBlockEntity)
+            BigCannonBehavior behavior = cannonBlockEntity.cannonBehavior();
+            StructureTemplate.StructureBlockInfo cannonInfo = this.blocks.get(currentPos);
+            containedBlockInfo = behavior.block();
+            if(cannonInfo != null)
             {
-                IBigCannonBlockEntity cbe = (IBigCannonBlockEntity) blockEntity;
-                BigCannonBehavior behavior = cbe.cannonBehavior();
-                StructureTemplate.StructureBlockInfo containedBlockInfo = behavior.block();
-                StructureTemplate.StructureBlockInfo cannonInfo = this.blocks.get(currentPos);
-                if(cannonInfo != null)
+                if(containedBlockInfo.state().isAir())
                 {
-                    label315:
+                    return;
+                }
+                else
+                {
+                    loadProjectile:
                     {
                         Block block = containedBlockInfo.state().getBlock();
-                        if(containedBlockInfo.state().isAir())
+                        if(block instanceof ProjectileBlock<?> projectileBlock)
                         {
-                            if (count == 0)
+                            if(canFail && !cannonBlockEntity.blockCanHandle(cannonInfo))
                             {
+                                this.fail(currentPos, level, pitchOrientedContraptionEntity, behavior.blockEntity, (int) propelCtx.chargesUsed);
                                 return;
                             }
 
-                            if(projectile == null)
-                            {
-                                if(projectileBlocks.isEmpty())
-                                {
-                                    propelCtx.chargesUsed = Math.max(propelCtx.chargesUsed - 1.0F, 0.0F);
-                                }
-                                else if(canFail)
-                                {
-                                    this.fail(currentPos, level, pitchOrientedContraptionEntity, behavior.blockEntity, (int)propelCtx.chargesUsed);
-                                    return;
-                                }
-                            }
-                            else
-                            {
-                                propelCtx.barrelTravelled++;
-                                if(cannonInfo.state().is(CBCTags.CBCBlockTags.REDUCES_SPREAD))
-                                {
-                                    propelCtx.spread = Math.max(propelCtx.spread - spreadSub, minimumSpread);
-                                }
-                            }
-                        }
-                        else
-                        {
-                            label311:
-                            {
-                                if(block instanceof BigCannonPropellantBlock)
-                                {
-                                    BigCannonPropellantBlock cpropel = (BigCannonPropellantBlock) block;
-                                    if(!(block instanceof ProjectileBlock))
-                                    {
-                                        if(count == 0 && !cpropel.canBeIgnited(containedBlockInfo, this.initialOrientation))
-                                        {
-                                            return;
-                                        }
+                            projectile = projectileBlock.getAssociatedEntityType().create(level);
+                            projectile.setTracer(new ItemStack(CBCItems.TRACER_TIP.getDelegate(), 1));
+                            propelCtx.chargesUsed += projectile.addedChargePower();
 
-                                        if(!propelCtx.addPropellant(cpropel, containedBlockInfo, this.initialOrientation) && canFail)
-                                        {
-                                            this.fail(currentPos, level, pitchOrientedContraptionEntity, behavior.blockEntity, (int)propelCtx.chargesUsed);
-                                            return;
-                                        }
-
-                                        this.consumeBlock(behavior, currentPos, cpropel::consumePropellant, registries);
-                                        if(canFail && (!cbe.blockCanHandle(cannonInfo) && rollBarrelBurst(rand) || propelCtx.stress > (float)maxSafeCharges && rollOverloadBurst(rand)))
-                                        {
-                                            this.fail(currentPos, level, pitchOrientedContraptionEntity, behavior.blockEntity, (int)propelCtx.chargesUsed);
-                                            return;
-                                        }
-
-                                        break label311;
-                                    }
-                                }
-
-                                if(block instanceof ProjectileBlock)
-                                {
-                                    ProjectileBlock<?> projBlock = (ProjectileBlock) block;
-                                    if(projectile == null)
-                                    {
-                                        projectileBlocks.add(containedBlockInfo);
-                                        if (assemblyPos == null)
-                                        {
-                                            assemblyPos = currentPos.immutable();
-                                        }
-
-                                        List<StructureTemplate.StructureBlockInfo> copy = ImmutableList.copyOf(projectileBlocks);
-                                        ListIterator<StructureTemplate.StructureBlockInfo> projIter = projectileBlocks.listIterator();
-
-                                        while(projIter.hasNext())
-                                        {
-                                            int i = projIter.nextIndex();
-                                            StructureTemplate.StructureBlockInfo projInfo = projIter.next();
-                                            Block projectileBlock = projInfo.state().getBlock();
-                                            if (!(projectileBlock instanceof ProjectileBlock))
-                                            {
-                                                break label315;
-                                            }
-
-                                            ProjectileBlock<?> cproj1 = (ProjectileBlock) projectileBlock;
-                                            if (!cproj1.isValidAddition(copy, projInfo, i, this.initialOrientation))
-                                            {
-                                                break label315;
-                                            }
-                                        }
-
-                                        this.consumeBlock(behavior, currentPos, BigCannonBehavior::removeBlock, registries);
-                                        if(cannonInfo.state().is(CBCTags.CBCBlockTags.REDUCES_SPREAD))
-                                        {
-                                            propelCtx.spread = Math.max(propelCtx.spread - spreadSub, minimumSpread);
-                                        }
-
-                                        if(projBlock.isComplete(projectileBlocks, this.initialOrientation))
-                                        {
-                                            projectile = projBlock.getProjectile(level, projectileBlocks);
-                                            propelCtx.chargesUsed += projectile.addedChargePower();
-                                        }
-                                        break label311;
-                                    }
-                                }
-
-                                if(canFail)
-                                {
-                                    this.fail(currentPos, level, pitchOrientedContraptionEntity, behavior.blockEntity, (int)propelCtx.chargesUsed);
-                                    return;
-                                }
-
-                                this.consumeBlock(behavior, currentPos, BigCannonBehavior::removeBlock, registries);
-                            }
+                            this.consumeBlock(behavior, currentPos, BigCannonBehavior::removeBlock, registries);
+                            break loadProjectile;
                         }
 
-                        currentPos = currentPos.relative(this.initialOrientation);
-                        BlockState cannonState = cannonInfo.state();
-                        Block cannonBlock = cannonState.getBlock();
-                        if(cannonBlock instanceof LaserCannonBlock)
-                        {
-                            LaserCannonBlock cannon = (LaserCannonBlock) cannonBlock;
-                            if(cannon.getOpeningType(level, cannonState, currentPos) == BigCannonEnd.OPEN)
-                            {
-                                count++;
-                            }
-                        }
-                        continue;
-                    }
-
-                    if(canFail)
-                    {
-                        this.fail(currentPos, level, pitchOrientedContraptionEntity, behavior.blockEntity, (int)propelCtx.chargesUsed);
-                    }
-
-                    return;
-                }
-            }
-
-            label324:
-            {
-                if(projectile == null && !projectileBlocks.isEmpty())
-                {
-                    StructureTemplate.StructureBlockInfo info = projectileBlocks.getFirst();
-                    Block projectileBlock = info.state().getBlock();
-                    if(!(projectileBlock instanceof ProjectileBlock))
-                    {
-                        if (canFail)
-                        {
-                            this.fail(currentPos, level, pitchOrientedContraptionEntity, null, (int)propelCtx.chargesUsed);
-                        }
-
-                        return;
-                    }
-
-                    ProjectileBlock<?> projBlock = (ProjectileBlock) projectileBlock;
-                    int remaining = projBlock.getExpectedSize() - projectileBlocks.size();
-                    //TODO Check if this actually works
-                    if(remaining < 1)
-                    {
                         if(canFail)
                         {
-                            this.fail(currentPos, level, pitchOrientedContraptionEntity, null, (int)propelCtx.chargesUsed);
-                        }
-
-                        return;
-                    }
-
-                    for(int i = 0; i < remaining; ++i)
-                    {
-                        StructureTemplate.StructureBlockInfo additionalInfo = this.blocks.remove(currentPos);
-                        if (additionalInfo == null)
-                        {
-                            if(canFail)
-                            {
-                                this.fail(currentPos, level, pitchOrientedContraptionEntity, null, (int)propelCtx.chargesUsed);
-                            }
-
+                            this.fail(currentPos, level, pitchOrientedContraptionEntity, behavior.blockEntity, (int)propelCtx.chargesUsed);
                             return;
                         }
 
-                        projectileBlocks.add(additionalInfo);
-                        List<StructureTemplate.StructureBlockInfo> copy = ImmutableList.copyOf(projectileBlocks);
-                        ListIterator<StructureTemplate.StructureBlockInfo> projIter = projectileBlocks.listIterator();
-
-                        while(projIter.hasNext())
-                        {
-                            int j = projIter.nextIndex();
-                            StructureTemplate.StructureBlockInfo projInfo = projIter.next();
-                            Block block = projInfo.state().getBlock();
-                            if (!(block instanceof ProjectileBlock))
-                            {
-                                break label324;
-                            }
-
-                            ProjectileBlock<?> cproj1 = (ProjectileBlock) block;
-                            if (!cproj1.isValidAddition(copy, projInfo, j, this.initialOrientation))
-                            {
-                                break label324;
-                            }
-                        }
-
-                        currentPos = currentPos.relative(this.initialOrientation);
-                    }
-
-                    assemblyPos = currentPos.immutable().relative(this.initialOrientation.getOpposite());
-                    if(projBlock.isComplete(projectileBlocks, this.initialOrientation))
-                    {
-                        projectile = projBlock.getProjectile(level, projectileBlocks);
-                        propelCtx.chargesUsed += projectile.addedChargePower();
-                    }
-                    else if(canFail)
-                    {
-                        this.fail(currentPos, level, pitchOrientedContraptionEntity, null, (int)propelCtx.chargesUsed);
+                        this.consumeBlock(behavior, currentPos, BigCannonBehavior::removeBlock, registries);
                         return;
                     }
                 }
-
-                Vec3 spawnPos = pitchOrientedContraptionEntity.toGlobalVector(Vec3.atCenterOf(currentPos.relative(this.initialOrientation)), 0.0F);
-                Vec3 centerPos = pitchOrientedContraptionEntity.toGlobalVector(Vec3.atCenterOf(BlockPos.ZERO), 0.0F);
-                Vec3 vec = spawnPos.subtract(centerPos).normalize();
-                spawnPos = spawnPos.subtract(vec.scale(2.0F));
-                if(propelCtx.chargesUsed < minimumSpread)
-                {
-                    propelCtx.chargesUsed = minimumSpread;
-                }
-
-                float recoilMagnitude = 0.0F;
-                if (projectile != null)
-                {
-                    //TODO Maybe use IntegratedPropellantProjectile for power calculation
-                    if(projectile instanceof IntegratedPropellantProjectile)
-                    {
-                        IntegratedPropellantProjectile integPropel = (IntegratedPropellantProjectile) projectile;
-                        if(!projectileBlocks.isEmpty() && !propelCtx.addIntegratedPropellant(integPropel, projectileBlocks.getFirst(), this.initialOrientation) && canFail)
-                        {
-                            this.fail(currentPos, level, pitchOrientedContraptionEntity, null, (int)propelCtx.chargesUsed);
-                            return;
-                        }
-                    }
-
-                    StructureTemplate.StructureBlockInfo muzzleInfo = this.blocks.get(currentPos);
-                    if(canFail && muzzleInfo != null && !muzzleInfo.state().isAir())
-                    {
-                        this.fail(currentPos, level, pitchOrientedContraptionEntity, (BlockEntity)null, (int)propelCtx.chargesUsed);
-                        return;
-                    }
-
-                    projectile.setPos(spawnPos);
-                    projectile.setChargePower(propelCtx.chargesUsed);
-                    //TODO Max velocity or smth
-                    projectile.shoot(vec.x, vec.y, vec.z, propelCtx.chargesUsed, propelCtx.spread);
-                    projectile.addUntouchableEntity(pitchOrientedContraptionEntity, 1);
-                    Entity vehicle = pitchOrientedContraptionEntity.getVehicle();
-                    if(vehicle != null && CBCEntityTypes.CANNON_CARRIAGE.is(vehicle))
-                    {
-                        projectile.addUntouchableEntity(vehicle, 1);
-                    }
-
-                    level.addFreshEntity(projectile);
-                    projectile.xRotO = projectile.getXRot();
-                    projectile.yRotO = projectile.getYRot();
-                    recoilMagnitude += projectile.addedRecoil();
-                }
-
-                //TODO Lower this a lot
-                recoilMagnitude += propelCtx.recoil;
-                recoilMagnitude *= CBCConfigs.server().cannons.bigCannonRecoilScale.getF();
-                if(controller != null)
-                {
-                    controller.onRecoil(vec.scale((-recoilMagnitude)), centerPos, pitchOrientedContraptionEntity);
-                }
-
-                //TODO And rework this
-                this.hasFired = true;
-                float soundPower = Mth.clamp(propelCtx.chargesUsed / 16.0F, 0.0F, 1.0F);
-                float tone = 2.0F + soundPower * -8.0F + level.random.nextFloat() * 4.0F - 2.0F;
-                float pitch = (float)Mth.clamp(Math.pow(2.0F, (tone / 12.0F)), 0.0F, 2.0F);
-                double shakeDistance = (propelCtx.chargesUsed * CBCConfigs.server().cannons.bigCannonBlastDistanceMultiplier.getF());
-                float volume = 10.0F + soundPower * 30.0F;
-                Vec3 plumePos = CBCCompatTransformers.transformVec3(level, spawnPos.subtract(vec), this.entity.position());
-                propelCtx.smokeScale = Math.max(1.0F, propelCtx.smokeScale);
-                BigCannonPlumeParticleData plumeParticle = new BigCannonPlumeParticleData(propelCtx.smokeScale, propelCtx.chargesUsed, 10);
-                CannonBlastWaveEffectParticleData blastEffect = new CannonBlastWaveEffectParticleData(shakeDistance, CBCRegistryUtils.getSoundEventRegistry().wrapAsHolder(CBCSoundEvents.FIRE_BIG_CANNON.getMainEvent()), SoundSource.BLOCKS, volume, pitch, 2.0F, propelCtx.chargesUsed);
-                Packet<?> blastWavePacket = new ClientboundLevelParticlesPacket(blastEffect, true, plumePos.x, plumePos.y, plumePos.z, 0.0F, 0.0F, 0.0F, 1.0F, 0);
-                double blastDistSqr = (double)(volume * volume * 256.0F) * 1.21;
-                Vec3 plumeDir = CBCCompatTransformers.transformLocationNormal(level, this.entity.blockPosition(), vec);
-
-                for(ServerPlayer player : level.players())
-                {
-                    level.sendParticles(player, plumeParticle, true, plumePos.x, plumePos.y, plumePos.z, 0, plumeDir.x, plumeDir.y, plumeDir.z, 1.0F);
-                    if(player.distanceToSqr(plumePos.x, plumePos.y, plumePos.z) < blastDistSqr)
-                    {
-                        player.connection.send(blastWavePacket);
-                    }
-                }
-
-                if(projectile != null && CBCConfigs.server().munitions.projectilesCanChunkload.get())
-                {
-                    ChunkPos cpos1 = new ChunkPos(CBCCompatTransformers.transformBlockPos(level, BlockPos.containing(projectile.position())));
-                    RitchiesProjectileLib.queueForceLoad(level, cpos1.x, cpos1.z);
-                }
-
-                return;
             }
+        }
 
+        if(projectile == null)
+        {
             if(canFail)
             {
                 this.fail(currentPos, level, pitchOrientedContraptionEntity, null, (int)propelCtx.chargesUsed);
             }
 
             return;
+        }
+
+        Vec3 spawnPos = pitchOrientedContraptionEntity.toGlobalVector(Vec3.atCenterOf(fetchShootPos(currentPos)), 0.0F);
+        Vec3 centerPos = pitchOrientedContraptionEntity.toGlobalVector(Vec3.atCenterOf(BlockPos.ZERO), 0.0F);
+        Vec3 vec = spawnPos.subtract(centerPos).normalize();
+        spawnPos = spawnPos.subtract(vec.scale(2.0F));
+
+        float recoilMagnitude = 0.0F;
+        if(projectile instanceof IntegratedPropellantProjectile integratedPropellantProjectile)
+        {
+            integratedPropellantBump(integratedPropellantProjectile, containedBlockInfo.state());
+            if(!propelCtx.addIntegratedPropellant(integratedPropellantProjectile) && canFail)
+            {
+                this.fail(currentPos, level, pitchOrientedContraptionEntity, null, (int)propelCtx.chargesUsed);
+                return;
+            }
+
+            blocks.forEach((p, i) ->
+            {
+                if(i.state().is(CBCTags.CBCBlockTags.REDUCES_SPREAD))
+                {
+                    propelCtx.spread = Math.max(propelCtx.spread - spreadSub, minimumSpread);
+                }
+            });
+        }
+
+        if(canFail && (propelCtx.stress > maxSafeCharges && rollOverloadBurst(rand)))
+        {
+            this.fail(currentPos, level, pitchOrientedContraptionEntity, null, (int) propelCtx.chargesUsed);
+            return;
+        }
+
+        projectile.setPos(spawnPos);
+        projectile.setProjectileMass(propelCtx.chargesUsed);
+        //TODO Keep tweaking velocity
+        projectile.shoot(vec.x, vec.y, vec.z, 20, propelCtx.spread);
+        projectile.addUntouchableEntity(pitchOrientedContraptionEntity, 1);
+        Entity vehicle = pitchOrientedContraptionEntity.getVehicle();
+        if(vehicle != null && CBCEntityTypes.CANNON_CARRIAGE.is(vehicle))
+        {
+            projectile.addUntouchableEntity(vehicle, 1);
+        }
+
+        level.addFreshEntity(projectile);
+        projectile.xRotO = projectile.getXRot();
+        projectile.yRotO = projectile.getYRot();
+        recoilMagnitude += projectile.addedRecoil();
+
+        recoilMagnitude += propelCtx.recoil;
+        recoilMagnitude *= CBCConfigs.server().cannons.bigCannonRecoilScale.getF();
+        if(controller != null)
+        {
+            controller.onRecoil(vec.scale((-recoilMagnitude)), centerPos, pitchOrientedContraptionEntity);
+        }
+
+        //TODO And rework this (Effects, do later)
+        this.hasFired = true;
+        float soundPower = Mth.clamp(propelCtx.chargesUsed / 16.0F, 0.0F, 1.0F);
+        float tone = 2.0F + soundPower * -8.0F + level.random.nextFloat() * 4.0F - 2.0F;
+        float pitch = (float)Mth.clamp(Math.pow(2.0F, (tone / 12.0F)), 0.0F, 2.0F);
+        double shakeDistance = (propelCtx.chargesUsed * CBCConfigs.server().cannons.bigCannonBlastDistanceMultiplier.getF());
+        float volume = 10.0F + soundPower * 30.0F;
+        Vec3 plumePos = CBCCompatTransformers.transformVec3(level, spawnPos.subtract(vec), this.entity.position());
+        propelCtx.smokeScale = Math.max(1.0F, propelCtx.smokeScale);
+        BigCannonPlumeParticleData plumeParticle = new BigCannonPlumeParticleData(propelCtx.smokeScale, propelCtx.chargesUsed, 10);
+        CannonBlastWaveEffectParticleData blastEffect = new CannonBlastWaveEffectParticleData(shakeDistance, CBCRegistryUtils.getSoundEventRegistry().wrapAsHolder(CBCSoundEvents.FIRE_BIG_CANNON.getMainEvent()), SoundSource.BLOCKS, volume, pitch, 2.0F, propelCtx.chargesUsed);
+        Packet<?> blastWavePacket = new ClientboundLevelParticlesPacket(blastEffect, true, plumePos.x, plumePos.y, plumePos.z, 0.0F, 0.0F, 0.0F, 1.0F, 0);
+        double blastDistSqr = (double)(volume * volume * 256.0F) * 1.21;
+        Vec3 plumeDir = CBCCompatTransformers.transformLocationNormal(level, this.entity.blockPosition(), vec);
+
+        for(ServerPlayer player : level.players())
+        {
+            level.sendParticles(player, plumeParticle, true, plumePos.x, plumePos.y, plumePos.z, 0, plumeDir.x, plumeDir.y, plumeDir.z, 1.0F);
+            if(player.distanceToSqr(plumePos.x, plumePos.y, plumePos.z) < blastDistSqr)
+            {
+                player.connection.send(blastWavePacket);
+            }
+        }
+
+        if(projectile != null && CBCConfigs.server().munitions.projectilesCanChunkload.get())
+        {
+            ChunkPos chunkPos = new ChunkPos(CBCCompatTransformers.transformBlockPos(level, BlockPos.containing(projectile.position())));
+            RitchiesProjectileLib.queueForceLoad(level, chunkPos.x, chunkPos.z);
+        }
+    }
+
+    private BlockPos fetchLoadPos(BlockPos currentPos)
+    {
+        while(true)
+        {
+            BlockState state = this.blocks.get(currentPos).state();
+            if(state.getBlock() instanceof LaserCannonBlock laserCannonBlock)
+            {
+                if(laserCannonBlock.getOpeningType(this, state, currentPos) == BigCannonEnd.OPEN)
+                {
+                    currentPos = currentPos.relative(this.initialOrientation.getOpposite());
+                }
+                else
+                {
+                    return currentPos.relative(this.initialOrientation);
+                }
+            }
+        }
+    }
+
+    private BlockPos fetchShootPos(BlockPos currentPos)
+    {
+        while(true)
+        {
+            StructureTemplate.StructureBlockInfo info = this.blocks.get(currentPos);
+            if(info != null)
+            {
+                currentPos = currentPos.relative(this.initialOrientation);
+            }
+            else
+            {
+                return currentPos;
+            }
         }
     }
 
@@ -630,10 +468,15 @@ public class MountedLaserContraption extends AbstractMountedCannonContraption
         }
     }
 
-    private static boolean rollBarrelBurst(RandomSource random)
+    public static void integratedPropellantBump(IntegratedPropellantProjectile integratedPropellantProjectile, BlockState state)
     {
-        float f = CBCConfigs.server().failure.barrelChargeBurstChance.getF();
-        return f != 0.0F && random.nextFloat() <= f;
+        if(integratedPropellantProjectile instanceof LaserProjectile laserProjectile && state.getBlock() instanceof LaserBlock)
+        {
+            for(int i = 0; i < state.getValue(LaserBlock.TO_BUMP); i++)
+            {
+                laserProjectile.bump();
+            }
+        }
     }
 
     private static boolean rollOverloadBurst(RandomSource random)
@@ -646,29 +489,35 @@ public class MountedLaserContraption extends AbstractMountedCannonContraption
     {
         Vec3 failurePoint = entity.toGlobalVector(Vec3.atCenterOf(localPos), 1.0F);
         float failScale = CBCConfigs.server().failure.failureExplosionPower.getF();
-        if (this.cannonMaterial.properties().failureMode() == BigCannonMaterialProperties.FailureMode.RUPTURE) {
+        if(this.cannonMaterial.properties().failureMode() == BigCannonMaterialProperties.FailureMode.RUPTURE)
+        {
             int failInt = Mth.ceil(failScale);
             BlockPos startPos = localPos.relative(this.initialOrientation.getOpposite(), failInt);
 
-            for(int i = 0; i < failInt * 2 + 1; ++i) {
+            for(int i = 0; i < failInt * 2 + 1; ++i)
+            {
                 BlockPos pos = startPos.relative(this.initialOrientation, i);
                 this.blocks.remove(pos);
                 this.presentBlockEntities.remove(pos);
             }
 
             ControlPitchContraption controller = entity.getController();
-            if (controller != null) {
+            if(controller != null)
+            {
                 controller.disassemble();
             }
 
             level.explode(null, failurePoint.x, failurePoint.y, failurePoint.z, 2.0F * failScale + 1.0F, Level.ExplosionInteraction.NONE);
-        } else {
-            Iterator<Map.Entry<BlockPos, StructureTemplate.StructureBlockInfo>> iter = this.blocks.entrySet().iterator();
+        }
+        else
+        {
+            Iterator<Map.Entry<BlockPos, StructureTemplate.StructureBlockInfo>> iterator = this.blocks.entrySet().iterator();
 
-            while(iter.hasNext()) {
-                Map.Entry<BlockPos, StructureTemplate.StructureBlockInfo> entry = (Map.Entry)iter.next();
+            while(iterator.hasNext())
+            {
+                Map.Entry<BlockPos, StructureTemplate.StructureBlockInfo> entry = iterator.next();
                 this.presentBlockEntities.remove(entry.getKey());
-                iter.remove();
+                iterator.remove();
             }
 
             float power = (float)charges * failScale;
@@ -705,7 +554,8 @@ public class MountedLaserContraption extends AbstractMountedCannonContraption
         return tag;
     }
 
-    public void readNBT(Level level, CompoundTag tag, boolean clientData) {
+    public void readNBT(Level level, CompoundTag tag, boolean clientData)
+    {
         super.readNBT(level, tag, clientData);
         this.cannonMaterial = BigCannonMaterial.fromNameOrNull(CBCUtils.location(tag.getString("CannonMaterial")));
         this.hasWeldedPenalty = tag.contains("WeldedCannon");
@@ -728,118 +578,28 @@ public class MountedLaserContraption extends AbstractMountedCannonContraption
         return ArmoredContraptions.LASER_CANNON.value();
     }
 
-    protected static class PropellantContext {
+    protected static class PropellantContext
+    {
         public float chargesUsed = 0.0F;
         public float recoil = 0.0F;
         public float stress = 0.0F;
         public float smokeScale = 0.0F;
-        public int barrelTravelled = 0;
         public float spread = 0.0F;
-        public List<StructureTemplate.StructureBlockInfo> propellantBlocks = new ArrayList<>();
 
         protected PropellantContext()
         {
             //
         }
 
-        public boolean addPropellant(BigCannonPropellantBlock propellant, StructureTemplate.StructureBlockInfo info, Direction initialOrientation)
+        public boolean addIntegratedPropellant(IntegratedPropellantProjectile propellant)
         {
-            this.propellantBlocks.add(info);
-            if(!safeLoad(ImmutableList.copyOf(this.propellantBlocks), initialOrientation))
-            {
-                return false;
-            }
-            else
-            {
-                float power = Math.max(0.0F, propellant.getChargePower(info));
-                this.chargesUsed += power;
-                this.smokeScale += power;
-                this.recoil = Math.max(0.0F, propellant.getRecoil(info));
-                this.stress += propellant.getStressOnCannon(info);
-                this.spread += propellant.getSpread(info);
-                return true;
-            }
-        }
-
-        public boolean addIntegratedPropellant(IntegratedPropellantProjectile propellant, StructureTemplate.StructureBlockInfo firstInfo, Direction initialOrientation)
-        {
-            ImmutableList.Builder<StructureTemplate.StructureBlockInfo> builder = ImmutableList.builder();
-            propellantBlocks.forEach(builder::add);
-            List<StructureTemplate.StructureBlockInfo> copy = builder.add(firstInfo).build();
-            if (!safeLoad(copy, initialOrientation))
-            {
-                return false;
-            }
-            else
-            {
-                float power = Math.max(0.0F, propellant.getChargePower());
-                this.chargesUsed += power;
-                this.smokeScale += power;
-                this.stress += propellant.getStressOnCannon();
-                this.spread += propellant.getSpread();
-                return true;
-            }
-        }
-
-        public static boolean safeLoad(List<StructureTemplate.StructureBlockInfo> propellant, Direction orientation)
-        {
-            Map<Block, Integer> allowedCounts = new HashMap();
-            Set<Block> foundBlocks = new HashSet();
-            ListIterator<StructureTemplate.StructureBlockInfo> iter = propellant.listIterator();
-
-            while(true)
-            {
-                if(!iter.hasNext())
-                {
-                    return true;
-                }
-
-                int index = iter.nextIndex();
-                StructureTemplate.StructureBlockInfo info = iter.next();
-                Block block = info.state().getBlock();
-                if(!(block instanceof BigCannonPropellantBlock))
-                {
-                    break;
-                }
-
-                BigCannonPropellantBlock cpropel = (BigCannonPropellantBlock) block;
-                if(!cpropel.isValidAddition(info, index, orientation))
-                {
-                    break;
-                }
-
-                BigCannonPropellantCompatibilities compatibilities = BigCannonPropellantCompatibilityHandler.getCompatibilities(block);
-                boolean firstAndPreviouslyUnrestricted = false;
-                if(!foundBlocks.contains(block))
-                {
-                    foundBlocks.add(block);
-
-                    for(Map.Entry<Block, Integer> entry : compatibilities.validPropellantCounts().entrySet())
-                    {
-                        Block block1 = entry.getKey();
-                        int oldCount = allowedCounts.getOrDefault(block1, -1);
-                        int newCount = entry.getValue();
-                        if(newCount >= 0 && (oldCount < 0 || newCount < oldCount))
-                        {
-                            firstAndPreviouslyUnrestricted = block == block1 && !allowedCounts.containsKey(block);
-                            allowedCounts.put(block1, newCount);
-                        }
-                    }
-                }
-
-                if(allowedCounts.containsKey(block) && !firstAndPreviouslyUnrestricted)
-                {
-                    int allowed = allowedCounts.get(block);
-                    if(allowed <= 0)
-                    {
-                        return false;
-                    }
-
-                    allowedCounts.put(block, allowed - 1);
-                }
-            }
-
-            return false;
+            float power = Math.max(0.0F, propellant.getChargePower());
+            this.chargesUsed += power;
+            this.smokeScale += power;
+            this.recoil += power / 10.0F;
+            this.stress += propellant.getStressOnCannon();
+            this.spread += propellant.getSpread();
+            return true;
         }
     }
 }
