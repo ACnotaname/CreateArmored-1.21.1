@@ -11,7 +11,6 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
@@ -92,11 +91,11 @@ public class LaserLensBlockEntity extends BlockEntity
                         }
                     }
                 }
-                else
-                {
-                    laserLensBlockEntity.ticksSince = laserLensBlockEntity.ticksSince > 0 ? laserLensBlockEntity.ticksSince - 1 : 0;
-                }
             }
+        }
+        else
+        {
+            laserLensBlockEntity.ticksSince = laserLensBlockEntity.ticksSince > 0 ? laserLensBlockEntity.ticksSince - 1 : 0;
         }
     }
 }

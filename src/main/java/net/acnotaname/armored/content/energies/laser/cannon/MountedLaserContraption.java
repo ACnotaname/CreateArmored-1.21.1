@@ -411,7 +411,7 @@ public class MountedLaserContraption extends AbstractMountedCannonContraption
             }
         }
 
-        if(projectile != null && CBCConfigs.server().munitions.projectilesCanChunkload.get())
+        if(CBCConfigs.server().munitions.projectilesCanChunkload.get())
         {
             ChunkPos chunkPos = new ChunkPos(CBCCompatTransformers.transformBlockPos(level, BlockPos.containing(projectile.position())));
             RitchiesProjectileLib.queueForceLoad(level, chunkPos.x, chunkPos.z);

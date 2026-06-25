@@ -7,7 +7,6 @@ import net.acnotaname.armored.CreateArmored;
 import net.acnotaname.armored.content.energies.laser.munitions.LaserProjectile;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.MobCategory;
-import rbasamoyai.createbigcannons.index.CBCMunitionPropertiesHandlers;
 import rbasamoyai.createbigcannons.multiloader.EntityTypeConfigurator;
 import rbasamoyai.createbigcannons.munitions.big_cannon.AbstractBigCannonProjectile;
 import rbasamoyai.createbigcannons.munitions.big_cannon.BigCannonProjectileRenderer;
@@ -21,8 +20,8 @@ public class ArmoredEntities
 {
     private static final SimulatedRegistrate REGISTRATE = CreateArmored.getRegistrate();
 
-    public static final EntityEntry<LaserProjectile> LASER_PROJECTILE = cannonProjectile("laser_projectile", LaserProjectile::new, CBCMunitionPropertiesHandlers.INERT_BIG_CANNON_PROJECTILE);
-    public static final EntityEntry<LaserProjectile> LIGHT_WAVE_PROJECTILE = cannonProjectile("light_wave_projectile", LaserProjectile::new, CBCMunitionPropertiesHandlers.INERT_BIG_CANNON_PROJECTILE);
+    public static final EntityEntry<LaserProjectile> LASER_PROJECTILE = cannonProjectile("laser_projectile", LaserProjectile::new, ArmoredMunitionProperties.LASER_PROJECTILE);
+    public static final EntityEntry<LaserProjectile> LIGHT_WAVE_PROJECTILE = cannonProjectile("light_wave_projectile", LaserProjectile::new, ArmoredMunitionProperties.LASER_PROJECTILE);
 
     private static <T extends AbstractBigCannonProjectile> EntityEntry<T> cannonProjectile(String id, EntityType.EntityFactory<T> factory, PropertiesTypeHandler<EntityType<?>, ?> handler)
     {

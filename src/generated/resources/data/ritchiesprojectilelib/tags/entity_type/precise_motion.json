@@ -1,5 +1,6 @@
 {
   "values": [
-    "armored:inert_projectile"
+    "armored:laser_projectile",
+    "armored:light_wave_projectile"
   ]
 }

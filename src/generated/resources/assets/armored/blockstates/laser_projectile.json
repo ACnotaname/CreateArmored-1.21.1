@@ -1,53 +1,573 @@
 {
   "variants": {
-    "facing=down,waterlogged=false": {
+    "facing=down,to_bump=0,waterlogged=false": {
       "model": "armored:block/laser_projectile",
       "x": 180
     },
-    "facing=down,waterlogged=true": {
+    "facing=down,to_bump=0,waterlogged=true": {
       "model": "armored:block/laser_projectile",
       "x": 180
     },
-    "facing=east,waterlogged=false": {
+    "facing=down,to_bump=1,waterlogged=false": {
+      "model": "armored:block/laser_projectile",
+      "x": 180
+    },
+    "facing=down,to_bump=1,waterlogged=true": {
+      "model": "armored:block/laser_projectile",
+      "x": 180
+    },
+    "facing=down,to_bump=10,waterlogged=false": {
+      "model": "armored:block/laser_projectile",
+      "x": 180
+    },
+    "facing=down,to_bump=10,waterlogged=true": {
+      "model": "armored:block/laser_projectile",
+      "x": 180
+    },
+    "facing=down,to_bump=2,waterlogged=false": {
+      "model": "armored:block/laser_projectile",
+      "x": 180
+    },
+    "facing=down,to_bump=2,waterlogged=true": {
+      "model": "armored:block/laser_projectile",
+      "x": 180
+    },
+    "facing=down,to_bump=3,waterlogged=false": {
+      "model": "armored:block/laser_projectile",
+      "x": 180
+    },
+    "facing=down,to_bump=3,waterlogged=true": {
+      "model": "armored:block/laser_projectile",
+      "x": 180
+    },
+    "facing=down,to_bump=4,waterlogged=false": {
+      "model": "armored:block/laser_projectile",
+      "x": 180
+    },
+    "facing=down,to_bump=4,waterlogged=true": {
+      "model": "armored:block/laser_projectile",
+      "x": 180
+    },
+    "facing=down,to_bump=5,waterlogged=false": {
+      "model": "armored:block/laser_projectile",
+      "x": 180
+    },
+    "facing=down,to_bump=5,waterlogged=true": {
+      "model": "armored:block/laser_projectile",
+      "x": 180
+    },
+    "facing=down,to_bump=6,waterlogged=false": {
+      "model": "armored:block/laser_projectile",
+      "x": 180
+    },
+    "facing=down,to_bump=6,waterlogged=true": {
+      "model": "armored:block/laser_projectile",
+      "x": 180
+    },
+    "facing=down,to_bump=7,waterlogged=false": {
+      "model": "armored:block/laser_projectile",
+      "x": 180
+    },
+    "facing=down,to_bump=7,waterlogged=true": {
+      "model": "armored:block/laser_projectile",
+      "x": 180
+    },
+    "facing=down,to_bump=8,waterlogged=false": {
+      "model": "armored:block/laser_projectile",
+      "x": 180
+    },
+    "facing=down,to_bump=8,waterlogged=true": {
+      "model": "armored:block/laser_projectile",
+      "x": 180
+    },
+    "facing=down,to_bump=9,waterlogged=false": {
+      "model": "armored:block/laser_projectile",
+      "x": 180
+    },
+    "facing=down,to_bump=9,waterlogged=true": {
+      "model": "armored:block/laser_projectile",
+      "x": 180
+    },
+    "facing=east,to_bump=0,waterlogged=false": {
       "model": "armored:block/laser_projectile",
       "x": 90,
       "y": 90
     },
-    "facing=east,waterlogged=true": {
+    "facing=east,to_bump=0,waterlogged=true": {
       "model": "armored:block/laser_projectile",
       "x": 90,
       "y": 90
     },
-    "facing=north,waterlogged=false": {
+    "facing=east,to_bump=1,waterlogged=false": {
+      "model": "armored:block/laser_projectile",
+      "x": 90,
+      "y": 90
+    },
+    "facing=east,to_bump=1,waterlogged=true": {
+      "model": "armored:block/laser_projectile",
+      "x": 90,
+      "y": 90
+    },
+    "facing=east,to_bump=10,waterlogged=false": {
+      "model": "armored:block/laser_projectile",
+      "x": 90,
+      "y": 90
+    },
+    "facing=east,to_bump=10,waterlogged=true": {
+      "model": "armored:block/laser_projectile",
+      "x": 90,
+      "y": 90
+    },
+    "facing=east,to_bump=2,waterlogged=false": {
+      "model": "armored:block/laser_projectile",
+      "x": 90,
+      "y": 90
+    },
+    "facing=east,to_bump=2,waterlogged=true": {
+      "model": "armored:block/laser_projectile",
+      "x": 90,
+      "y": 90
+    },
+    "facing=east,to_bump=3,waterlogged=false": {
+      "model": "armored:block/laser_projectile",
+      "x": 90,
+      "y": 90
+    },
+    "facing=east,to_bump=3,waterlogged=true": {
+      "model": "armored:block/laser_projectile",
+      "x": 90,
+      "y": 90
+    },
+    "facing=east,to_bump=4,waterlogged=false": {
+      "model": "armored:block/laser_projectile",
+      "x": 90,
+      "y": 90
+    },
+    "facing=east,to_bump=4,waterlogged=true": {
+      "model": "armored:block/laser_projectile",
+      "x": 90,
+      "y": 90
+    },
+    "facing=east,to_bump=5,waterlogged=false": {
+      "model": "armored:block/laser_projectile",
+      "x": 90,
+      "y": 90
+    },
+    "facing=east,to_bump=5,waterlogged=true": {
+      "model": "armored:block/laser_projectile",
+      "x": 90,
+      "y": 90
+    },
+    "facing=east,to_bump=6,waterlogged=false": {
+      "model": "armored:block/laser_projectile",
+      "x": 90,
+      "y": 90
+    },
+    "facing=east,to_bump=6,waterlogged=true": {
+      "model": "armored:block/laser_projectile",
+      "x": 90,
+      "y": 90
+    },
+    "facing=east,to_bump=7,waterlogged=false": {
+      "model": "armored:block/laser_projectile",
+      "x": 90,
+      "y": 90
+    },
+    "facing=east,to_bump=7,waterlogged=true": {
+      "model": "armored:block/laser_projectile",
+      "x": 90,
+      "y": 90
+    },
+    "facing=east,to_bump=8,waterlogged=false": {
+      "model": "armored:block/laser_projectile",
+      "x": 90,
+      "y": 90
+    },
+    "facing=east,to_bump=8,waterlogged=true": {
+      "model": "armored:block/laser_projectile",
+      "x": 90,
+      "y": 90
+    },
+    "facing=east,to_bump=9,waterlogged=false": {
+      "model": "armored:block/laser_projectile",
+      "x": 90,
+      "y": 90
+    },
+    "facing=east,to_bump=9,waterlogged=true": {
+      "model": "armored:block/laser_projectile",
+      "x": 90,
+      "y": 90
+    },
+    "facing=north,to_bump=0,waterlogged=false": {
       "model": "armored:block/laser_projectile",
       "x": 90
     },
-    "facing=north,waterlogged=true": {
+    "facing=north,to_bump=0,waterlogged=true": {
       "model": "armored:block/laser_projectile",
       "x": 90
     },
-    "facing=south,waterlogged=false": {
+    "facing=north,to_bump=1,waterlogged=false": {
+      "model": "armored:block/laser_projectile",
+      "x": 90
+    },
+    "facing=north,to_bump=1,waterlogged=true": {
+      "model": "armored:block/laser_projectile",
+      "x": 90
+    },
+    "facing=north,to_bump=10,waterlogged=false": {
+      "model": "armored:block/laser_projectile",
+      "x": 90
+    },
+    "facing=north,to_bump=10,waterlogged=true": {
+      "model": "armored:block/laser_projectile",
+      "x": 90
+    },
+    "facing=north,to_bump=2,waterlogged=false": {
+      "model": "armored:block/laser_projectile",
+      "x": 90
+    },
+    "facing=north,to_bump=2,waterlogged=true": {
+      "model": "armored:block/laser_projectile",
+      "x": 90
+    },
+    "facing=north,to_bump=3,waterlogged=false": {
+      "model": "armored:block/laser_projectile",
+      "x": 90
+    },
+    "facing=north,to_bump=3,waterlogged=true": {
+      "model": "armored:block/laser_projectile",
+      "x": 90
+    },
+    "facing=north,to_bump=4,waterlogged=false": {
+      "model": "armored:block/laser_projectile",
+      "x": 90
+    },
+    "facing=north,to_bump=4,waterlogged=true": {
+      "model": "armored:block/laser_projectile",
+      "x": 90
+    },
+    "facing=north,to_bump=5,waterlogged=false": {
+      "model": "armored:block/laser_projectile",
+      "x": 90
+    },
+    "facing=north,to_bump=5,waterlogged=true": {
+      "model": "armored:block/laser_projectile",
+      "x": 90
+    },
+    "facing=north,to_bump=6,waterlogged=false": {
+      "model": "armored:block/laser_projectile",
+      "x": 90
+    },
+    "facing=north,to_bump=6,waterlogged=true": {
+      "model": "armored:block/laser_projectile",
+      "x": 90
+    },
+    "facing=north,to_bump=7,waterlogged=false": {
+      "model": "armored:block/laser_projectile",
+      "x": 90
+    },
+    "facing=north,to_bump=7,waterlogged=true": {
+      "model": "armored:block/laser_projectile",
+      "x": 90
+    },
+    "facing=north,to_bump=8,waterlogged=false": {
+      "model": "armored:block/laser_projectile",
+      "x": 90
+    },
+    "facing=north,to_bump=8,waterlogged=true": {
+      "model": "armored:block/laser_projectile",
+      "x": 90
+    },
+    "facing=north,to_bump=9,waterlogged=false": {
+      "model": "armored:block/laser_projectile",
+      "x": 90
+    },
+    "facing=north,to_bump=9,waterlogged=true": {
+      "model": "armored:block/laser_projectile",
+      "x": 90
+    },
+    "facing=south,to_bump=0,waterlogged=false": {
       "model": "armored:block/laser_projectile",
       "x": 90,
       "y": 180
     },
-    "facing=south,waterlogged=true": {
+    "facing=south,to_bump=0,waterlogged=true": {
       "model": "armored:block/laser_projectile",
       "x": 90,
       "y": 180
     },
-    "facing=up,waterlogged=false": {
+    "facing=south,to_bump=1,waterlogged=false": {
+      "model": "armored:block/laser_projectile",
+      "x": 90,
+      "y": 180
+    },
+    "facing=south,to_bump=1,waterlogged=true": {
+      "model": "armored:block/laser_projectile",
+      "x": 90,
+      "y": 180
+    },
+    "facing=south,to_bump=10,waterlogged=false": {
+      "model": "armored:block/laser_projectile",
+      "x": 90,
+      "y": 180
+    },
+    "facing=south,to_bump=10,waterlogged=true": {
+      "model": "armored:block/laser_projectile",
+      "x": 90,
+      "y": 180
+    },
+    "facing=south,to_bump=2,waterlogged=false": {
+      "model": "armored:block/laser_projectile",
+      "x": 90,
+      "y": 180
+    },
+    "facing=south,to_bump=2,waterlogged=true": {
+      "model": "armored:block/laser_projectile",
+      "x": 90,
+      "y": 180
+    },
+    "facing=south,to_bump=3,waterlogged=false": {
+      "model": "armored:block/laser_projectile",
+      "x": 90,
+      "y": 180
+    },
+    "facing=south,to_bump=3,waterlogged=true": {
+      "model": "armored:block/laser_projectile",
+      "x": 90,
+      "y": 180
+    },
+    "facing=south,to_bump=4,waterlogged=false": {
+      "model": "armored:block/laser_projectile",
+      "x": 90,
+      "y": 180
+    },
+    "facing=south,to_bump=4,waterlogged=true": {
+      "model": "armored:block/laser_projectile",
+      "x": 90,
+      "y": 180
+    },
+    "facing=south,to_bump=5,waterlogged=false": {
+      "model": "armored:block/laser_projectile",
+      "x": 90,
+      "y": 180
+    },
+    "facing=south,to_bump=5,waterlogged=true": {
+      "model": "armored:block/laser_projectile",
+      "x": 90,
+      "y": 180
+    },
+    "facing=south,to_bump=6,waterlogged=false": {
+      "model": "armored:block/laser_projectile",
+      "x": 90,
+      "y": 180
+    },
+    "facing=south,to_bump=6,waterlogged=true": {
+      "model": "armored:block/laser_projectile",
+      "x": 90,
+      "y": 180
+    },
+    "facing=south,to_bump=7,waterlogged=false": {
+      "model": "armored:block/laser_projectile",
+      "x": 90,
+      "y": 180
+    },
+    "facing=south,to_bump=7,waterlogged=true": {
+      "model": "armored:block/laser_projectile",
+      "x": 90,
+      "y": 180
+    },
+    "facing=south,to_bump=8,waterlogged=false": {
+      "model": "armored:block/laser_projectile",
+      "x": 90,
+      "y": 180
+    },
+    "facing=south,to_bump=8,waterlogged=true": {
+      "model": "armored:block/laser_projectile",
+      "x": 90,
+      "y": 180
+    },
+    "facing=south,to_bump=9,waterlogged=false": {
+      "model": "armored:block/laser_projectile",
+      "x": 90,
+      "y": 180
+    },
+    "facing=south,to_bump=9,waterlogged=true": {
+      "model": "armored:block/laser_projectile",
+      "x": 90,
+      "y": 180
+    },
+    "facing=up,to_bump=0,waterlogged=false": {
       "model": "armored:block/laser_projectile"
     },
-    "facing=up,waterlogged=true": {
+    "facing=up,to_bump=0,waterlogged=true": {
       "model": "armored:block/laser_projectile"
     },
-    "facing=west,waterlogged=false": {
+    "facing=up,to_bump=1,waterlogged=false": {
+      "model": "armored:block/laser_projectile"
+    },
+    "facing=up,to_bump=1,waterlogged=true": {
+      "model": "armored:block/laser_projectile"
+    },
+    "facing=up,to_bump=10,waterlogged=false": {
+      "model": "armored:block/laser_projectile"
+    },
+    "facing=up,to_bump=10,waterlogged=true": {
+      "model": "armored:block/laser_projectile"
+    },
+    "facing=up,to_bump=2,waterlogged=false": {
+      "model": "armored:block/laser_projectile"
+    },
+    "facing=up,to_bump=2,waterlogged=true": {
+      "model": "armored:block/laser_projectile"
+    },
+    "facing=up,to_bump=3,waterlogged=false": {
+      "model": "armored:block/laser_projectile"
+    },
+    "facing=up,to_bump=3,waterlogged=true": {
+      "model": "armored:block/laser_projectile"
+    },
+    "facing=up,to_bump=4,waterlogged=false": {
+      "model": "armored:block/laser_projectile"
+    },
+    "facing=up,to_bump=4,waterlogged=true": {
+      "model": "armored:block/laser_projectile"
+    },
+    "facing=up,to_bump=5,waterlogged=false": {
+      "model": "armored:block/laser_projectile"
+    },
+    "facing=up,to_bump=5,waterlogged=true": {
+      "model": "armored:block/laser_projectile"
+    },
+    "facing=up,to_bump=6,waterlogged=false": {
+      "model": "armored:block/laser_projectile"
+    },
+    "facing=up,to_bump=6,waterlogged=true": {
+      "model": "armored:block/laser_projectile"
+    },
+    "facing=up,to_bump=7,waterlogged=false": {
+      "model": "armored:block/laser_projectile"
+    },
+    "facing=up,to_bump=7,waterlogged=true": {
+      "model": "armored:block/laser_projectile"
+    },
+    "facing=up,to_bump=8,waterlogged=false": {
+      "model": "armored:block/laser_projectile"
+    },
+    "facing=up,to_bump=8,waterlogged=true": {
+      "model": "armored:block/laser_projectile"
+    },
+    "facing=up,to_bump=9,waterlogged=false": {
+      "model": "armored:block/laser_projectile"
+    },
+    "facing=up,to_bump=9,waterlogged=true": {
+      "model": "armored:block/laser_projectile"
+    },
+    "facing=west,to_bump=0,waterlogged=false": {
       "model": "armored:block/laser_projectile",
       "x": 90,
       "y": 270
     },
-    "facing=west,waterlogged=true": {
+    "facing=west,to_bump=0,waterlogged=true": {
+      "model": "armored:block/laser_projectile",
+      "x": 90,
+      "y": 270
+    },
+    "facing=west,to_bump=1,waterlogged=false": {
+      "model": "armored:block/laser_projectile",
+      "x": 90,
+      "y": 270
+    },
+    "facing=west,to_bump=1,waterlogged=true": {
+      "model": "armored:block/laser_projectile",
+      "x": 90,
+      "y": 270
+    },
+    "facing=west,to_bump=10,waterlogged=false": {
+      "model": "armored:block/laser_projectile",
+      "x": 90,
+      "y": 270
+    },
+    "facing=west,to_bump=10,waterlogged=true": {
+      "model": "armored:block/laser_projectile",
+      "x": 90,
+      "y": 270
+    },
+    "facing=west,to_bump=2,waterlogged=false": {
+      "model": "armored:block/laser_projectile",
+      "x": 90,
+      "y": 270
+    },
+    "facing=west,to_bump=2,waterlogged=true": {
+      "model": "armored:block/laser_projectile",
+      "x": 90,
+      "y": 270
+    },
+    "facing=west,to_bump=3,waterlogged=false": {
+      "model": "armored:block/laser_projectile",
+      "x": 90,
+      "y": 270
+    },
+    "facing=west,to_bump=3,waterlogged=true": {
+      "model": "armored:block/laser_projectile",
+      "x": 90,
+      "y": 270
+    },
+    "facing=west,to_bump=4,waterlogged=false": {
+      "model": "armored:block/laser_projectile",
+      "x": 90,
+      "y": 270
+    },
+    "facing=west,to_bump=4,waterlogged=true": {
+      "model": "armored:block/laser_projectile",
+      "x": 90,
+      "y": 270
+    },
+    "facing=west,to_bump=5,waterlogged=false": {
+      "model": "armored:block/laser_projectile",
+      "x": 90,
+      "y": 270
+    },
+    "facing=west,to_bump=5,waterlogged=true": {
+      "model": "armored:block/laser_projectile",
+      "x": 90,
+      "y": 270
+    },
+    "facing=west,to_bump=6,waterlogged=false": {
+      "model": "armored:block/laser_projectile",
+      "x": 90,
+      "y": 270
+    },
+    "facing=west,to_bump=6,waterlogged=true": {
+      "model": "armored:block/laser_projectile",
+      "x": 90,
+      "y": 270
+    },
+    "facing=west,to_bump=7,waterlogged=false": {
+      "model": "armored:block/laser_projectile",
+      "x": 90,
+      "y": 270
+    },
+    "facing=west,to_bump=7,waterlogged=true": {
+      "model": "armored:block/laser_projectile",
+      "x": 90,
+      "y": 270
+    },
+    "facing=west,to_bump=8,waterlogged=false": {
+      "model": "armored:block/laser_projectile",
+      "x": 90,
+      "y": 270
+    },
+    "facing=west,to_bump=8,waterlogged=true": {
+      "model": "armored:block/laser_projectile",
+      "x": 90,
+      "y": 270
+    },
+    "facing=west,to_bump=9,waterlogged=false": {
+      "model": "armored:block/laser_projectile",
+      "x": 90,
+      "y": 270
+    },
+    "facing=west,to_bump=9,waterlogged=true": {
       "model": "armored:block/laser_projectile",
       "x": 90,
       "y": 270

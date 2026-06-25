@@ -14,5 +14,8 @@
   "added_recoil": 1.0,
   "penetration": 2,
   "toughness": 1,
-  "deflection": 0
+  "deflection": 0,
+  "charge_power": 2,
+  "stress_on_cannon": 1,
+  "spread": 2
 }

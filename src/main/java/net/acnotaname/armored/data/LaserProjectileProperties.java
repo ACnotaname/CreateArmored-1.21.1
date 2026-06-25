@@ -1,0 +1,10 @@
+package net.acnotaname.armored.data;
+
+import rbasamoyai.createbigcannons.munitions.big_cannon.config.BigCannonProjectilePropertiesComponent;
+import rbasamoyai.createbigcannons.munitions.config.components.BallisticPropertiesComponent;
+import rbasamoyai.createbigcannons.munitions.config.components.EntityDamagePropertiesComponent;
+
+public record LaserProjectileProperties(BallisticPropertiesComponent ballistics, EntityDamagePropertiesComponent damage, BigCannonProjectilePropertiesComponent bigCannonProperties, IntegratedPropellantProjectilePropertiesComponent integratedPropellant)
+{
+
+}

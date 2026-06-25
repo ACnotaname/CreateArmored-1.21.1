@@ -4,6 +4,7 @@ import com.tterrag.registrate.util.nullness.NonNullSupplier;
 import dev.simulated_team.simulated.registrate.SimulatedRegistrate;
 import net.acnotaname.armored.index.*;
 import net.acnotaname.armored.data.ArmoredDatagen;
+import net.acnotaname.armored.network.ArmoredNetwork;
 import net.acnotaname.armored.util.ArmoredEvents;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
@@ -42,6 +43,7 @@ public class CreateArmored
         getRegistrate().registerEventListeners(modEventBus);
         getRegistrate().addRawLang("simulated.simulated_section.armored", "Armored");
 
+        ArmoredMunitionProperties.register();
         ArmoredItems.register();
         ArmoredBlocks.register();
         ArmoredBlockEntities.register();
@@ -53,6 +55,7 @@ public class CreateArmored
         modEventBus.addListener(this::onRegister);
 
         ArmoredEvents.register(modEventBus, forgeEventBus);
+        ArmoredNetwork.register();
     }
 
     private void commonSetup(FMLCommonSetupEvent event)
