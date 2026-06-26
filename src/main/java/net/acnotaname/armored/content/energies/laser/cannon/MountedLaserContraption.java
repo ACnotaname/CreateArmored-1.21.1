@@ -263,6 +263,14 @@ public class MountedLaserContraption extends AbstractMountedCannonContraption
         }
     }
 
+    public int getMaxEffectiveSize(float chargesUsed)
+    {
+        BigCannonMaterialProperties properties = this.cannonMaterial.properties();
+        float minimumChargesPerBlock = (float) properties.minimumVelocityPerBarrel();
+        int maxEffectiveSize = Math.round(chargesUsed / minimumChargesPerBlock);
+        return Math.max(maxEffectiveSize, 0);
+    }
+
     @Override
     public void fireShot(ServerLevel level, PitchOrientedContraptionEntity pitchOrientedContraptionEntity)
     {
@@ -368,11 +376,15 @@ public class MountedLaserContraption extends AbstractMountedCannonContraption
             return;
         }
 
+        for(int i = this.getMaxEffectiveSize(propelCtx.chargesUsed) - (this.backExtensionLength + this.frontExtensionLength); i < 0; i++)
+        {
+            propelCtx.chargesUsed = Math.max(propelCtx.chargesUsed - 1, 0);
+        }
+
         projectile.setPos(spawnPos);
         projectile.setProjectileMass(propelCtx.chargesUsed);
-        //TODO Keep tweaking velocity
         projectile.shoot(vec.x, vec.y, vec.z, 20, propelCtx.spread);
-        projectile.addUntouchableEntity(pitchOrientedContraptionEntity, 1);
+        projectile.addUntouchableEntity(pitchOrientedContraptionEntity, 2);
         Entity vehicle = pitchOrientedContraptionEntity.getVehicle();
         if(vehicle != null && CBCEntityTypes.CANNON_CARRIAGE.is(vehicle))
         {
@@ -600,7 +612,7 @@ public class MountedLaserContraption extends AbstractMountedCannonContraption
             float power = Math.max(0.0F, propellant.getChargePower());
             this.chargesUsed += power;
             this.smokeScale += power;
-            this.recoil += power / 10.0F;
+            this.recoil += power / 20.0F;
             this.stress += propellant.getStressOnCannon();
             this.spread += propellant.getSpread();
             return true;

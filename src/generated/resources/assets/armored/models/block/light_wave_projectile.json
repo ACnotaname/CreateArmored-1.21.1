@@ -1,9 +1,7 @@
 {
-  "parent": "createbigcannons:block/projectile_block",
+  "parent": "armored:block/light_wave_projectile_block",
   "textures": {
-    "bottom": "createbigcannons:block/projectile/laser_bottom",
-    "particle": "createbigcannons:block/projectile/laser_top",
-    "side": "createbigcannons:block/projectile/laser",
-    "top": "createbigcannons:block/projectile/laser_top"
+    "0": "armored:block/light_wave_projectile_block",
+    "particle": "armored:block/light_wave_projectile_block"
   }
 }

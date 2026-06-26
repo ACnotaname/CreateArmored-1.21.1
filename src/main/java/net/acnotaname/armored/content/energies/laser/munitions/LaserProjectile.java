@@ -49,6 +49,7 @@ import java.util.Map;
 
 public class LaserProjectile extends AbstractBigCannonProjectile  implements IntegratedPropellantProjectile
 {
+    protected static final EntityDataAccessor<Float> ROLL = SynchedEntityData.defineId(LaserProjectile.class, EntityDataSerializers.FLOAT);
     protected static final EntityDataAccessor<Integer> COLOR = SynchedEntityData.defineId(LaserProjectile.class, EntityDataSerializers.INT);
     private float chargePower;
     private float stressOnCannon;
@@ -67,7 +68,7 @@ public class LaserProjectile extends AbstractBigCannonProjectile  implements Int
     protected void defineSynchedData(SynchedEntityData.Builder builder)
     {
         super.defineSynchedData(builder);
-        builder.define(COLOR, LaserBlock.LaserColor.MEDIA_OURPLE.getColor());
+        builder.define(COLOR, LaserBlock.LaserColor.MEDIA_OURPLE.getColor()).define(ROLL, 0.0F);
     }
 
     public void setRenderedBlockState(BlockState renderedBlockState)

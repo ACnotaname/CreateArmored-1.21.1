@@ -20,14 +20,13 @@ import net.minecraft.data.recipes.RecipeCategory;
 import net.minecraft.data.recipes.ShapedRecipeBuilder;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.tags.BlockTags;
-import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.SoundType;
-import net.minecraft.world.level.block.TransparentBlock;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.material.MapColor;
+import net.neoforged.neoforge.client.model.generators.BlockModelBuilder;
 import rbasamoyai.createbigcannons.CBCTags;
 import rbasamoyai.createbigcannons.CreateBigCannons;
 import rbasamoyai.createbigcannons.cannons.big_cannons.breeches.sliding_breech.SlidingBreechBlockGen;
@@ -42,7 +41,7 @@ public class ArmoredBlocks
     private static final SimulatedRegistrate REGISTRATE = CreateArmored.getRegistrate();
 
     public static final BlockEntry<LaserBlock> LASER_PROJECTILE = REGISTRATE.block("laser_projectile", LaserBlock::new).transform(CBCBuilderTransformers.projectile("projectile/laser")).register();
-    public static final BlockEntry<LightWaveBlock> LIGHT_WAVE_PROJECTILE = REGISTRATE.block("light_wave_projectile", LightWaveBlock::new).transform(CBCBuilderTransformers.projectile("projectile/laser")).register();
+    public static final BlockEntry<LightWaveBlock> LIGHT_WAVE_PROJECTILE = REGISTRATE.block("light_wave_projectile", LightWaveBlock::new).transform(lightWave("light_wave")).register();
 
     public static final BlockEntry<FiberOpticsBlock> FIBER_OPTICS = REGISTRATE.block("fiber_optics", FiberOpticsBlock::new).defaultLang().initialProperties(() -> Blocks.GLASS).properties(BlockBehaviour.Properties::requiresCorrectToolForDrops)
             .blockstate((c, p) -> BlockStateGen.axisBlock(c, p, (b) -> p.models().getExistingFile(ResourceLocation.fromNamespaceAndPath(CreateArmored.MODID, "block/fiber_optics"))))
@@ -129,6 +128,16 @@ public class ArmoredBlocks
             .onRegister(CreateRegistrate.connectedTextures(() -> new LaserBuiltUpCannonCTBehavior(ArmoredSpriteShift.THICK_NETHERSTEEL_LASER_CHAMBER))).item(LaserCannonBlockItem::new).build().register();
     public static final BlockEntry<LaserScrewBreechBlock> NETHERSTEEL_LASER_SCREW_BREECH = REGISTRATE.block("nethersteel_laser_screw_breech", (p) -> new LaserScrewBreechBlock(p, CBCBigCannonMaterials.NETHERSTEEL))
             .transform(strongCannonBlock(false)).transform(screwBreech("screw_breech/nethersteel_laser")).transform(CBCCfgStress.setImpact(40.0F)).loot(CBCBuilderTransformers.nethersteelScrapLoot(10)).register();
+
+    public static <T extends Block, P> NonNullUnaryOperator<BlockBuilder<T, P>> lightWave(String pathAndMaterial)
+    {
+        ResourceLocation baseLoc = CreateArmored.resource("block/" + pathAndMaterial + "_projectile_block");
+        return (b) -> b.properties(BlockBehaviour.Properties::noOcclusion).blockstate((c, p) ->
+        {
+            BlockModelBuilder builder = p.models().withExistingParent(c.getName(), baseLoc).texture("0", baseLoc).texture("particle", baseLoc);
+            p.directionalBlock(c.get(), builder);
+        });
+    }
 
     public static <T extends Block, P> NonNullUnaryOperator<BlockBuilder<T, P>> logCannonBlock(boolean canPassThrough)
     {

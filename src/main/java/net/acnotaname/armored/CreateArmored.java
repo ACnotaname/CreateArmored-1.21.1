@@ -78,4 +78,9 @@ public class CreateArmored
     {
         return REGISTRATE.get();
     }
+
+    public static ResourceLocation resource(String path)
+    {
+        return ResourceLocation.fromNamespaceAndPath(MODID, path);
+    }
 }
