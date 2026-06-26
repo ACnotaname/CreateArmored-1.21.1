@@ -305,6 +305,10 @@ public class MountedLaserContraption extends AbstractMountedCannonContraption
 
                             projectile = projectileBlock.getAssociatedEntityType().create(level);
                             projectile.setTracer(new ItemStack(CBCItems.TRACER_TIP.getDelegate(), 1));
+                            if(projectile instanceof LaserProjectile laserProjectile)
+                            {
+                                laserProjectile.setRenderedBlockState(containedBlockInfo.state());
+                            }
                             propelCtx.chargesUsed += projectile.addedChargePower();
 
                             this.consumeBlock(behavior, currentPos, BigCannonBehavior::removeBlock, registries);
@@ -342,7 +346,7 @@ public class MountedLaserContraption extends AbstractMountedCannonContraption
         float recoilMagnitude = 0.0F;
         if(projectile instanceof IntegratedPropellantProjectile integratedPropellantProjectile)
         {
-            integratedPropellantBump(integratedPropellantProjectile, containedBlockInfo.state());
+            integratedPropellantBump(integratedPropellantProjectile, containedBlockInfo.nbt());
             if(!propelCtx.addIntegratedPropellant(integratedPropellantProjectile) && canFail)
             {
                 this.fail(currentPos, level, pitchOrientedContraptionEntity, null, (int)propelCtx.chargesUsed);
@@ -468,11 +472,11 @@ public class MountedLaserContraption extends AbstractMountedCannonContraption
         }
     }
 
-    public static void integratedPropellantBump(IntegratedPropellantProjectile integratedPropellantProjectile, BlockState state)
+    public static void integratedPropellantBump(IntegratedPropellantProjectile integratedPropellantProjectile, CompoundTag tag)
     {
-        if(integratedPropellantProjectile instanceof LaserProjectile laserProjectile && state.getBlock() instanceof LaserBlock)
+        if(integratedPropellantProjectile instanceof LaserProjectile laserProjectile)
         {
-            for(int i = 0; i < state.getValue(LaserBlock.TO_BUMP); i++)
+            for(int i = 0; i < tag.getInt("Bump"); i++)
             {
                 laserProjectile.bump();
             }

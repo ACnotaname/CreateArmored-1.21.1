@@ -4,7 +4,6 @@ import net.acnotaname.armored.data.BlockGlassingTransformationHandler;
 import net.acnotaname.armored.network.ArmoredPacket;
 import net.acnotaname.armored.network.ClientboundLaserExplodePacket;
 import net.minecraft.core.BlockPos;
-import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
@@ -16,8 +15,6 @@ import net.neoforged.neoforge.network.PacketDistributor;
 import org.jetbrains.annotations.Nullable;
 import rbasamoyai.createbigcannons.CreateBigCannons;
 import rbasamoyai.createbigcannons.config.CBCConfigs;
-import rbasamoyai.createbigcannons.multiloader.NetworkPlatform;
-import rbasamoyai.createbigcannons.network.ClientboundCBCExplodePacket;
 import rbasamoyai.createbigcannons.remix.CustomExplosion;
 import rbasamoyai.ritchiesprojectilelib.effects.screen_shake.ScreenShakeEffect;
 
@@ -36,6 +33,14 @@ public class LaserExplosion extends CustomExplosion.Impl
     public LaserExplosion(Level level, ClientboundLaserExplodePacket packet)
     {
         super(level, packet.asCBCExplodePacket());
+    }
+
+    //TODO: Fine tune this
+    @Override
+    public void explode()
+    {
+        super.explode();
+        this.getToBlow().removeAll(this.getToBlow());
     }
 
     @Override
@@ -61,14 +66,10 @@ public class LaserExplosion extends CustomExplosion.Impl
         double distSqr = serverPlayer.distanceToSqr(this.x, this.y, this.z);
         if (distSqr < (double)10000.0F)
         {
-            float f = Math.max(1.0F - (float)distSqr / 100.0F, 0.0F);
-            float f1 = this.blockSize * f;
-            float shake = Math.min(45.0F, f1 * 4.0F);
+            float shake = Math.min(45.0F, this.blockSize * Math.max(1.0F - (float)distSqr / 100.0F, 0.0F) * 4.0F);
             CreateBigCannons.shakePlayerScreen(serverPlayer, new ScreenShakeEffect(0, shake, shake * 0.5F, shake * 0.5F, 1.0F, 1.0F, 1.0F, this.x, this.y, this.z));
             Vec3 knockback = this.getHitPlayers().getOrDefault(serverPlayer, Vec3.ZERO);
-            ClientboundLaserExplodePacket packet = new ClientboundLaserExplodePacket(this.x, this.y, this.z, this.blockSize, this.entitySize, this.getToBlow(), (float)knockback.x, (float)knockback.y, (float)knockback.z, ClientboundLaserExplodePacket.LaserType.LASER);
-            PacketDistributor.sendToPlayer(serverPlayer, new ArmoredPacket(packet));
-            //NetworkPlatform.sendToClientPlayer(new ClientboundLaserExplodePacket(this.x, this.y, this.z, this.blockSize, this.entitySize, this.getToBlow(), (float)knockback.x, (float)knockback.y, (float)knockback.z, ClientboundLaserExplodePacket.LaserType.LASER), serverPlayer);
+            PacketDistributor.sendToPlayer(serverPlayer, new ArmoredPacket(new ClientboundLaserExplodePacket(this.x, this.y, this.z, this.blockSize, this.entitySize, this.getToBlow(), (float)knockback.x, (float)knockback.y, (float)knockback.z, true ? ClientboundLaserExplodePacket.LaserType.LASER : ClientboundLaserExplodePacket.LaserType.LIGHT_WAVE)));
         }
     }
 }

@@ -14,14 +14,18 @@ import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.block.state.properties.DirectionProperty;
 import org.jetbrains.annotations.Nullable;
+import rbasamoyai.createbigcannons.munitions.big_cannon.ProjectileBlock;
 
 public class LaserLensBlock extends TransparentBlock implements EntityBlock
 {
     public static final DirectionProperty FACING = BlockStateProperties.FACING;
 
-    public LaserLensBlock(Properties properties)
+    private final ProjectileBlock<?> loadedProjectile;
+
+    public LaserLensBlock(Properties properties, ProjectileBlock<?> loadedProjectile)
     {
         super(properties);
+        this.loadedProjectile = loadedProjectile;
         this.registerDefaultState(this.defaultBlockState().setValue(FACING, Direction.NORTH));
     }
 
@@ -57,5 +61,10 @@ public class LaserLensBlock extends TransparentBlock implements EntityBlock
     public BlockState getStateForPlacement(BlockPlaceContext context)
     {
         return this.defaultBlockState().setValue(FACING, context.getNearestLookingDirection());
+    }
+
+    public BlockState getStateForLoading()
+    {
+        return this.loadedProjectile.defaultBlockState();
     }
 }

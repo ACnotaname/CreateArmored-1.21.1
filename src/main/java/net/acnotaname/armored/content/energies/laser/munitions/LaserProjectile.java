@@ -6,6 +6,10 @@ import net.acnotaname.armored.index.ArmoredBlocks;
 import net.acnotaname.armored.index.ArmoredMunitionProperties;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.network.syncher.EntityDataAccessor;
+import net.minecraft.network.syncher.EntityDataSerializers;
+import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
@@ -45,6 +49,7 @@ import java.util.Map;
 
 public class LaserProjectile extends AbstractBigCannonProjectile  implements IntegratedPropellantProjectile
 {
+    protected static final EntityDataAccessor<Integer> COLOR = SynchedEntityData.defineId(LaserProjectile.class, EntityDataSerializers.INT);
     private float chargePower;
     private float stressOnCannon;
     private float spread;
@@ -56,6 +61,38 @@ public class LaserProjectile extends AbstractBigCannonProjectile  implements Int
         chargePower = integratedPropellantProperties.chargePower();
         stressOnCannon = integratedPropellantProperties.stressOnCannon();
         spread = integratedPropellantProperties.spread();
+    }
+
+    @Override
+    protected void defineSynchedData(SynchedEntityData.Builder builder)
+    {
+        super.defineSynchedData(builder);
+        builder.define(COLOR, LaserBlock.LaserColor.MEDIA_OURPLE.getColor());
+    }
+
+    public void setRenderedBlockState(BlockState renderedBlockState)
+    {
+        this.entityData.set(COLOR, renderedBlockState.getValue(LaserBlock.COLOR).getColor());
+    }
+
+    @Override
+    public BlockState getRenderedBlockState()
+    {
+        return ArmoredBlocks.LASER_PROJECTILE.getDefaultState().setValue(LaserBlock.COLOR, LaserBlock.LaserColor.byColor(entityData.get(COLOR))).setValue(BlockStateProperties.FACING, Direction.NORTH);
+    }
+
+    @Override
+    public void addAdditionalSaveData(CompoundTag tag)
+    {
+        super.addAdditionalSaveData(tag);
+        tag.putInt("Color", entityData.get(COLOR));
+    }
+
+    @Override
+    public void readAdditionalSaveData(CompoundTag tag)
+    {
+        super.readAdditionalSaveData(tag);
+        entityData.set(COLOR, tag.getInt("Color"));
     }
 
     @Override
@@ -82,12 +119,6 @@ public class LaserProjectile extends AbstractBigCannonProjectile  implements Int
         this.chargePower = this.chargePower + integratedPropellantProperties.chargePower();
         this.stressOnCannon = this.stressOnCannon + integratedPropellantProperties.stressOnCannon();
         this.spread = this.spread + integratedPropellantProperties.spread();
-    }
-
-    @Override
-    public BlockState getRenderedBlockState()
-    {
-        return ArmoredBlocks.LASER_PROJECTILE.getDefaultState().setValue(BlockStateProperties.FACING, Direction.NORTH);
     }
 
     protected @NotNull IntegratedPropellantProjectilePropertiesComponent getIntegratedPropellantProperties()

@@ -20,6 +20,7 @@ import net.minecraft.data.recipes.RecipeCategory;
 import net.minecraft.data.recipes.ShapedRecipeBuilder;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.tags.BlockTags;
+import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
@@ -40,6 +41,9 @@ public class ArmoredBlocks
 {
     private static final SimulatedRegistrate REGISTRATE = CreateArmored.getRegistrate();
 
+    public static final BlockEntry<LaserBlock> LASER_PROJECTILE = REGISTRATE.block("laser_projectile", LaserBlock::new).transform(CBCBuilderTransformers.projectile("projectile/laser")).register();
+    public static final BlockEntry<LightWaveBlock> LIGHT_WAVE_PROJECTILE = REGISTRATE.block("light_wave_projectile", LightWaveBlock::new).transform(CBCBuilderTransformers.projectile("projectile/laser")).register();
+
     public static final BlockEntry<FiberOpticsBlock> FIBER_OPTICS = REGISTRATE.block("fiber_optics", FiberOpticsBlock::new).defaultLang().initialProperties(() -> Blocks.GLASS).properties(BlockBehaviour.Properties::requiresCorrectToolForDrops)
             .blockstate((c, p) -> BlockStateGen.axisBlock(c, p, (b) -> p.models().getExistingFile(ResourceLocation.fromNamespaceAndPath(CreateArmored.MODID, "block/fiber_optics"))))
             .tag(BlockTags.MINEABLE_WITH_PICKAXE).loot(RegistrateBlockLootTables::dropWhenSilkTouch).simpleItem().recipe((c, p) -> ShapedRecipeBuilder.shaped(RecipeCategory.MISC, c.get())
@@ -49,23 +53,20 @@ public class ArmoredBlocks
                     .define('|', ArmoredItems.FIBERGLASS).define('0', Items.REDSTONE)
                     .unlockedBy("has_ingredient", RegistrateRecipeProvider.has(ArmoredItems.FIBERGLASS)).save(p)).register();
 
-    public static final BlockEntry<LaserLensBlock> CONCENTRATOR = REGISTRATE.block("concentrator", LaserLensBlock::new).defaultLang().initialProperties(() -> Blocks.AMETHYST_BLOCK).tag(BlockTags.MINEABLE_WITH_PICKAXE).defaultLoot()
-            .simpleItem().recipe((c, p) -> ShapedRecipeBuilder.shaped(RecipeCategory.MISC, c.get())
+    public static final BlockEntry<LaserLensBlock> CONCENTRATOR = REGISTRATE.block("concentrator", p ->  new LaserLensBlock(p, LASER_PROJECTILE.get())).defaultLang().initialProperties(() -> Blocks.AMETHYST_BLOCK)
+            .tag(BlockTags.MINEABLE_WITH_PICKAXE).defaultLoot().simpleItem().recipe((c, p) -> ShapedRecipeBuilder.shaped(RecipeCategory.MISC, c.get())
                     .pattern("0_|")
                     .pattern("00_")
                     .pattern("000")
                     .define('|', AllItems.STURDY_SHEET).define('_', PropulsionItems.PLATINUM_SHEET.get()).define('0', ArmoredItems.FOCAL_PRISM)
                     .unlockedBy("has_ingredient", RegistrateRecipeProvider.has(ArmoredItems.FOCAL_PRISM)).save(p)).register();
-    public static final BlockEntry<LaserLensBlock> DIFFUSER = REGISTRATE.block("diffuser", LaserLensBlock::new).defaultLang().initialProperties(() -> Blocks.AMETHYST_BLOCK).tag(BlockTags.MINEABLE_WITH_PICKAXE).defaultLoot()
-            .simpleItem().recipe((c, p) -> ShapedRecipeBuilder.shaped(RecipeCategory.MISC, c.get())
+    public static final BlockEntry<LaserLensBlock> DIFFUSER = REGISTRATE.block("diffuser", p ->  new LaserLensBlock(p, LIGHT_WAVE_PROJECTILE.get())).defaultLang().initialProperties(() -> Blocks.AMETHYST_BLOCK)
+            .tag(BlockTags.MINEABLE_WITH_PICKAXE).defaultLoot().simpleItem().recipe((c, p) -> ShapedRecipeBuilder.shaped(RecipeCategory.MISC, c.get())
                     .pattern("|_0")
                     .pattern("_00")
                     .pattern("000")
                     .define('|', AllItems.STURDY_SHEET).define('_', PropulsionItems.PLATINUM_SHEET.get()).define('0', ArmoredItems.AFOCAL_PRISM)
                     .unlockedBy("has_ingredient", RegistrateRecipeProvider.has(ArmoredItems.AFOCAL_PRISM)).save(p)).register();
-
-    public static final BlockEntry<LaserBlock> LASER_PROJECTILE = REGISTRATE.block("laser_projectile", LaserBlock::new).transform(CBCBuilderTransformers.projectile("projectile/he_shell")).register();
-    public static final BlockEntry<LightWaveBlock> LIGHT_WAVE_PROJECTILE = REGISTRATE.block("light_wave_projectile", LightWaveBlock::new).transform(CBCBuilderTransformers.projectile("projectile/he_shell")).register();
 
     public static final BlockEntry<LaserTubeBlock> LOG_LASER_CHAMBER = REGISTRATE.block("log_laser_chamber", (p) -> LaserTubeBlock.medium(p, CBCBigCannonMaterials.LOG))
             .transform(logCannonBlock(true)).transform(CBCBuilderTransformers.cannonChamber("log_laser", true)).item(LaserCannonBlockItem::new).build().register();

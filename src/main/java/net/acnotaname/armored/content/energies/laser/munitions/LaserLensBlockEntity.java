@@ -4,7 +4,6 @@ import dev.simulated_team.simulated.content.blocks.lasers.laser_pointer.LaserPoi
 import dev.simulated_team.simulated.content.blocks.lasers.laser_pointer.LaserPointerBlockEntity;
 import net.acnotaname.armored.content.energies.laser.cannon.LaserSlidingBreechBlock;
 import net.acnotaname.armored.content.energies.laser.cannon.LaserTubeBlock;
-import net.acnotaname.armored.index.ArmoredBlocks;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.nbt.CompoundTag;
@@ -21,22 +20,20 @@ import rbasamoyai.createbigcannons.cannons.big_cannons.BigCannonBehavior;
 import rbasamoyai.createbigcannons.cannons.big_cannons.BigCannonBlockEntity;
 import rbasamoyai.createbigcannons.cannons.big_cannons.breeches.sliding_breech.SlidingBreechBlockEntity;
 import rbasamoyai.createbigcannons.cannons.big_cannons.cannon_end.BigCannonEnd;
-import rbasamoyai.createbigcannons.munitions.big_cannon.ProjectileBlock;
 
 public class LaserLensBlockEntity extends BlockEntity
 {
-    private final boolean lightWave;
     private static final int TICKS_TO = 100;
     private int ticksSince = 0;
 
     public LaserLensBlockEntity(BlockEntityType<?> type, BlockPos pos, BlockState blockState)
     {
         super(type, pos, blockState);
-        lightWave = blockState.is(ArmoredBlocks.DIFFUSER);
     }
 
     public static void tick(Level level, BlockPos pos, BlockState state, LaserLensBlockEntity laserLensBlockEntity)
     {
+        LaserLensBlock laserLensBlock = (LaserLensBlock) level.getBlockState(pos).getBlock();
         Direction dir = state.getValue(LaserLensBlock.FACING).getOpposite();
         pos = pos.relative(dir, 1);
         state = level.getBlockState(pos);
@@ -77,15 +74,19 @@ public class LaserLensBlockEntity extends BlockEntity
                         StructureTemplate.StructureBlockInfo block = bigCannonBehavior.block();
                         if(block != BigCannonBehavior.EMPTY && block.state().getBlock() instanceof LaserBlock)
                         {
-                            bigCannonBehavior.loadBlock(new StructureTemplate.StructureBlockInfo(BlockPos.ZERO, LaserBlock.bump(block.state()), new CompoundTag()));
+                            CompoundTag tag = block.nbt();
+                            tag.putInt("Bump", tag.getInt("Bump") + 1);
+                            bigCannonBehavior.loadBlock(new StructureTemplate.StructureBlockInfo(block.pos(), block.state(), tag));
                         }
                         else
                         {
-                            //TODO Add laser colormap to state
-                            state = laserLensBlockEntity.lightWave ? ArmoredBlocks.LIGHT_WAVE_PROJECTILE.getDefaultState().setValue(ProjectileBlock.FACING, hitState.getValue(ProjectileBlock.FACING)) : ArmoredBlocks.LASER_PROJECTILE.getDefaultState().setValue(ProjectileBlock.FACING, hitState.getValue(ProjectileBlock.FACING));
-                            bigCannonBehavior.loadBlock(new StructureTemplate.StructureBlockInfo(BlockPos.ZERO, state, new CompoundTag()));
+                            LaserBlock.LaserColor color = LaserBlock.LaserColor.byColor(laserPointerBlockEntity.laserColor);
+                            state = laserLensBlock.getStateForLoading().setValue(LaserBlock.COLOR, color);
+                            CompoundTag tag = new CompoundTag(1);
+                            tag.putInt("Bump", 0);
+                            bigCannonBehavior.loadBlock(new StructureTemplate.StructureBlockInfo(BlockPos.ZERO, state, tag));
                         }
-                        if(block != BigCannonBehavior.EMPTY)
+                        if(bigCannonBehavior.block() != BigCannonBehavior.EMPTY)
                         {
                             level.playSound(null, hitPos, SoundEvents.ANVIL_PLACE, SoundSource.BLOCKS);
                         }

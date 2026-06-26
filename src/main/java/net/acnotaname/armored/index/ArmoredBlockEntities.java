@@ -19,7 +19,7 @@ public class ArmoredBlockEntities
 {
     private static final SimulatedRegistrate REGISTRATE = CreateArmored.getRegistrate();
 
-    public static final BlockEntityEntry<LaserLensBlockEntity> LASER_LENS = REGISTRATE.blockEntity("laser_lens", LaserLensBlockEntity::new).validBlocks(ArmoredBlocks.CONCENTRATOR, ArmoredBlocks.CONCENTRATOR).register();
+    public static final BlockEntityEntry<LaserLensBlockEntity> LASER_LENS = REGISTRATE.blockEntity("laser_lens", LaserLensBlockEntity::new).validBlocks(ArmoredBlocks.CONCENTRATOR, ArmoredBlocks.DIFFUSER).register();
 
     public static final BlockEntityEntry<BigCannonProjectileBlockEntity> LASER_PROJECTILE = REGISTRATE.blockEntity("laser_projectile", BigCannonProjectileBlockEntity::new).validBlocks(ArmoredBlocks.LASER_PROJECTILE,
             ArmoredBlocks.LIGHT_WAVE_PROJECTILE).register();
