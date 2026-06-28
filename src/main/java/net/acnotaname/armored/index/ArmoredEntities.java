@@ -26,7 +26,8 @@ public class ArmoredEntities
 
     private static <T extends AbstractBigCannonProjectile> EntityEntry<T> cannonProjectile(String id, EntityType.EntityFactory<T> factory, PropertiesTypeHandler<EntityType<?>, ?> handler)
     {
-        return REGISTRATE.entity(id, factory, MobCategory.MISC).properties(cannonProperties()).renderer(() -> BigCannonProjectileRenderer::new).tag(RPLTags.PRECISE_MOTION).onRegister((type) -> MunitionPropertiesHandler.registerProjectileHandler(type, handler)).register();
+        return REGISTRATE.entity(id, factory, MobCategory.MISC).properties(cannonProperties()).renderer(() -> BigCannonProjectileRenderer::new).tag(RPLTags.PRECISE_MOTION)
+                .onRegister((type) -> MunitionPropertiesHandler.registerProjectileHandler(type, handler)).register();
     }
 
     private static <T> NonNullConsumer<T> cannonProperties()

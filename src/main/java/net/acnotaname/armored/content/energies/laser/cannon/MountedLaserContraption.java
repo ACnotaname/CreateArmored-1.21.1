@@ -382,7 +382,7 @@ public class MountedLaserContraption extends AbstractMountedCannonContraption
         }
 
         projectile.setPos(spawnPos);
-        projectile.setProjectileMass(propelCtx.chargesUsed);
+        projectile.setProjectileMass(Math.max(propelCtx.chargesUsed, 1));
         projectile.shoot(vec.x, vec.y, vec.z, 20, propelCtx.spread);
         projectile.addUntouchableEntity(pitchOrientedContraptionEntity, 2);
         Entity vehicle = pitchOrientedContraptionEntity.getVehicle();

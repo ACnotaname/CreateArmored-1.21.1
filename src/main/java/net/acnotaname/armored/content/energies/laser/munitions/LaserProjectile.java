@@ -4,6 +4,7 @@ import net.acnotaname.armored.data.IntegratedPropellantProjectilePropertiesCompo
 import net.acnotaname.armored.data.LaserProjectileProperties;
 import net.acnotaname.armored.index.ArmoredBlocks;
 import net.acnotaname.armored.index.ArmoredMunitionProperties;
+import net.acnotaname.armored.network.ClientboundLaserExplodePacket;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.nbt.CompoundTag;
@@ -11,8 +12,11 @@ import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.sounds.SoundSource;
+import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EntityDimensions;
 import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.Pose;
 import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.level.Explosion;
 import net.minecraft.world.level.GameRules;
@@ -27,6 +31,7 @@ import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.Nullable;
 import rbasamoyai.createbigcannons.CBCCompatTransformers;
 import rbasamoyai.createbigcannons.CreateBigCannons;
 import rbasamoyai.createbigcannons.block_armor_properties.BlockArmorPropertiesHandler;
@@ -43,13 +48,13 @@ import rbasamoyai.createbigcannons.munitions.big_cannon.propellant.IntegratedPro
 import rbasamoyai.createbigcannons.munitions.config.components.BallisticPropertiesComponent;
 import rbasamoyai.createbigcannons.munitions.config.components.EntityDamagePropertiesComponent;
 import rbasamoyai.createbigcannons.network.ClientboundPlayBlockHitEffectPacket;
+import rbasamoyai.createbigcannons.remix.CustomExplosion;
 import rbasamoyai.createbigcannons.utils.CBCUtils;
 
 import java.util.Map;
 
 public class LaserProjectile extends AbstractBigCannonProjectile  implements IntegratedPropellantProjectile
 {
-    protected static final EntityDataAccessor<Float> ROLL = SynchedEntityData.defineId(LaserProjectile.class, EntityDataSerializers.FLOAT);
     protected static final EntityDataAccessor<Integer> COLOR = SynchedEntityData.defineId(LaserProjectile.class, EntityDataSerializers.INT);
     private float chargePower;
     private float stressOnCannon;
@@ -68,7 +73,7 @@ public class LaserProjectile extends AbstractBigCannonProjectile  implements Int
     protected void defineSynchedData(SynchedEntityData.Builder builder)
     {
         super.defineSynchedData(builder);
-        builder.define(COLOR, LaserBlock.LaserColor.MEDIA_OURPLE.getColor()).define(ROLL, 0.0F);
+        builder.define(COLOR, LaserBlock.LaserColor.MEDIA_OURPLE.getColor());
     }
 
     public void setRenderedBlockState(BlockState renderedBlockState)
@@ -150,6 +155,7 @@ public class LaserProjectile extends AbstractBigCannonProjectile  implements Int
         return ArmoredMunitionProperties.LASER_PROJECTILE.getPropertiesOf(this);
     }
 
+    //TODO (For next three) make it so the impact area of lasers is expanded based on current mass, but maybe not quite like hitboxes (or maybe reduce hitboxes a lil)
     @Override
     protected ImpactResult calculateBlockPenetration(ProjectileContext projectileContext, BlockState state, BlockHitResult blockHitResult)
     {
@@ -239,7 +245,7 @@ public class LaserProjectile extends AbstractBigCannonProjectile  implements Int
             if(!this.level().isClientSide)
             {
                 Vec3 spallLoc = hitLoc.add(curVel.normalize().scale(2.0F));
-                LaserExplosion explosion = new LaserExplosion(this.level(), this, this.indirectArtilleryFire(false), spallLoc.x, spallLoc.y, spallLoc.z, 2.0F, 2.0F, Explosion.BlockInteraction.KEEP);
+                CustomExplosion.Impl explosion = getExplosion(this.level(), this, this.indirectArtilleryFire(false), spallLoc.x, spallLoc.y, spallLoc.z, 2.0F, 2.0F, Explosion.BlockInteraction.KEEP);
                 CreateBigCannons.handleCustomExplosion(this.level(), explosion);
                 SoundType sound = state.getSoundType();
                 this.level().playSound(null, spallLoc.x, spallLoc.y, spallLoc.z, sound.getBreakSound(), SoundSource.BLOCKS, sound.getVolume(), sound.getPitch());
@@ -398,7 +404,7 @@ public class LaserProjectile extends AbstractBigCannonProjectile  implements Int
                 for(Map.Entry<BlockPos, Float> queued : projCtx.getQueuedExplosions().entrySet())
                 {
                     Vec3 impactPos = Vec3.atCenterOf(queued.getKey());
-                    LaserExplosion explosion = new LaserExplosion(this.level(), this, this.indirectArtilleryFire(false), impactPos.x, impactPos.y, impactPos.z, queued.getValue(), queued.getValue(), interaction);
+                    CustomExplosion.Impl explosion = getExplosion(this.level(), this, this.indirectArtilleryFire(false), impactPos.x, impactPos.y, impactPos.z, queued.getValue(), queued.getValue(), interaction);
                     CreateBigCannons.handleCustomExplosion(this.level(), explosion);
                 }
 
@@ -420,5 +426,23 @@ public class LaserProjectile extends AbstractBigCannonProjectile  implements Int
         {
             this.removeNextTick = true;
         }
+    }
+
+    public CustomExplosion.Impl getExplosion(Level level, @Nullable Entity source, @Nullable DamageSource damageSource, double toBlowX, double toBlowY, double toBlowZ, float blockRadius, float entityRadius, Explosion.BlockInteraction interaction)
+    {
+        return new LaserExplosion(level, source, damageSource, toBlowX, toBlowY, toBlowZ, blockRadius, entityRadius, interaction, ClientboundLaserExplodePacket.LaserType.LASER);
+    }
+
+    @Override
+    public @NotNull EntityDimensions getDimensions(Pose pose)
+    {
+        return super.getDimensions(pose).scale((float) (1 + (1.0/6.0) * (this.getProjectileMass() - 2)));
+    }
+
+    @Override
+    public void tick()
+    {
+        this.refreshDimensions();
+        super.tick();
     }
 }

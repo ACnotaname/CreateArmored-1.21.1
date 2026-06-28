@@ -24,18 +24,20 @@ import java.util.Set;
 public class LaserExplosion extends CustomExplosion.Impl
 {
     private final Set<BlockPos> changedBlocks = new HashSet<>();
+    private final ClientboundLaserExplodePacket.LaserType laserType;
 
-    public LaserExplosion(Level level, @Nullable Entity source, @Nullable DamageSource damageSource, double toBlowX, double toBlowY, double toBlowZ, float blockRadius, float entityRadius, BlockInteraction interaction)
+    public LaserExplosion(Level level, @Nullable Entity source, @Nullable DamageSource damageSource, double toBlowX, double toBlowY, double toBlowZ, float blockRadius, float entityRadius, BlockInteraction interaction, ClientboundLaserExplodePacket.LaserType type)
     {
         super(level, source, damageSource, new CustomDamageCalculator(), toBlowX, toBlowY, toBlowZ, blockRadius, entityRadius, false, interaction);
+        laserType = type;
     }
 
     public LaserExplosion(Level level, ClientboundLaserExplodePacket packet)
     {
         super(level, packet.asCBCExplodePacket());
+        laserType = packet.explosionType();
     }
 
-    //TODO: Fine tune this
     @Override
     public void explode()
     {
@@ -69,7 +71,7 @@ public class LaserExplosion extends CustomExplosion.Impl
             float shake = Math.min(45.0F, this.blockSize * Math.max(1.0F - (float)distSqr / 100.0F, 0.0F) * 4.0F);
             CreateBigCannons.shakePlayerScreen(serverPlayer, new ScreenShakeEffect(0, shake, shake * 0.5F, shake * 0.5F, 1.0F, 1.0F, 1.0F, this.x, this.y, this.z));
             Vec3 knockback = this.getHitPlayers().getOrDefault(serverPlayer, Vec3.ZERO);
-            PacketDistributor.sendToPlayer(serverPlayer, new ArmoredPacket(new ClientboundLaserExplodePacket(this.x, this.y, this.z, this.blockSize, this.entitySize, this.getToBlow(), (float)knockback.x, (float)knockback.y, (float)knockback.z, true ? ClientboundLaserExplodePacket.LaserType.LASER : ClientboundLaserExplodePacket.LaserType.LIGHT_WAVE)));
+            PacketDistributor.sendToPlayer(serverPlayer, new ArmoredPacket(new ClientboundLaserExplodePacket(this.x, this.y, this.z, this.blockSize, this.entitySize, this.getToBlow(), (float)knockback.x, (float)knockback.y, (float)knockback.z,laserType)));
         }
     }
 }
