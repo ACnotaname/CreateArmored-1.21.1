@@ -1,7 +1,7 @@
 {
   "priority": 200000,
   "title": {
-    "text": { "translate": "simulated.simulated_section.armored" },
+    "text": { "translate": "simulated_section.armored.armored" },
     "background": "#aa39231c",
     "color": "#ffffeb8c",
     "secondary_color": "#ffcea05a"

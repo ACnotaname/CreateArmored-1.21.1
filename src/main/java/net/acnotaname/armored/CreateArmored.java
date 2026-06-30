@@ -8,6 +8,7 @@ import net.acnotaname.armored.network.ArmoredNetwork;
 import net.acnotaname.armored.util.ArmoredEvents;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.level.block.entity.AbstractFurnaceBlockEntity;
 import net.neoforged.neoforge.registries.RegisterEvent;
 import org.slf4j.Logger;
 
@@ -41,7 +42,7 @@ public class CreateArmored
         forgeEventBus.register(this);
 
         getRegistrate().registerEventListeners(modEventBus);
-        getRegistrate().addRawLang("simulated.simulated_section.armored", "Armored");
+        registerAdditionalLang(getRegistrate());
 
         ArmoredMunitionProperties.register();
         ArmoredItems.register();
@@ -72,6 +73,32 @@ public class CreateArmored
     public void onServerStarting(ServerStartingEvent event)
     {
         //
+    }
+
+    private static void registerAdditionalLang(SimulatedRegistrate registrate)
+    {
+        String type = "tooltip";
+        ResourceLocation weight = resource("weight_impact");
+        ResourceLocation strength = resource("strength");
+        ResourceLocation failure = resource("on_failure");
+        ResourceLocation material = resource("material_properties");
+        ResourceLocation dispersion = resource("cannon_power_dispersion");
+        ResourceLocation breech = resource("breech_strength");
+
+        registrate.addLang("simulated_section", SECTION, "Armored");
+        registrate.addLang(type, weight, "goggles", "_%sx RPM_");
+        registrate.addLang(type, weight, "Weight Impact");
+        registrate.addLang(type, strength, "unlimited", "Unlimited");
+        registrate.addLang(type, strength, "goggles", "_%s Laser Stress_");
+        registrate.addLang(type, strength, "Strength");
+        registrate.addLang(type, failure, "rupture", "The cannon _ruptures_ on failure.");
+        registrate.addLang(type, failure, "fragment", "The cannon _fragments_ on failure.");
+        registrate.addLang(type, failure, "On Failure");
+        registrate.addLang(type, material, "Cannon Properties");
+        registrate.addLang(type, dispersion, "goggles", "_At least %s Laser Power per chamber or barrel_ needed to prevent power dispersion");
+        registrate.addLang(type, dispersion, "Cannon Power Dispersion");
+        registrate.addLang(type, breech, "desc", "Cannons built with this as the closing can safely handle up to _%s Laser Power_.");
+        registrate.addLang(type, breech, "Breech Strength");
     }
 
     public static SimulatedRegistrate getRegistrate()

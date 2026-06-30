@@ -39,5 +39,18 @@
   "item.armored.polished_amethyst": "Polished Amethyst",
   "item.armored.polished_coraline_amethyst": "Polished Coraline Amethyst",
   "item.armored.unprocessed_fiberglass": "Unprocessed Fiberglass",
-  "simulated.simulated_section.armored": "Armored"
+  "simulated_section.armored.armored": "Armored",
+  "tooltip.armored.breech_strength": "Breech Strength",
+  "tooltip.armored.breech_strength.desc": "Cannons built with this as the closing can safely handle up to _%s Laser Power_.",
+  "tooltip.armored.cannon_power_dispersion": "Cannon Power Dispersion",
+  "tooltip.armored.cannon_power_dispersion.goggles": "_At least %s Laser Power per chamber or barrel_ needed to prevent power dispersion",
+  "tooltip.armored.material_properties": "Cannon Properties",
+  "tooltip.armored.on_failure": "On Failure",
+  "tooltip.armored.on_failure.fragment": "The cannon _fragments_ on failure.",
+  "tooltip.armored.on_failure.rupture": "The cannon _ruptures_ on failure.",
+  "tooltip.armored.strength": "Strength",
+  "tooltip.armored.strength.goggles": "_%s Laser Stress_",
+  "tooltip.armored.strength.unlimited": "Unlimited",
+  "tooltip.armored.weight_impact": "Weight Impact",
+  "tooltip.armored.weight_impact.goggles": "_%sx RPM_"
 }

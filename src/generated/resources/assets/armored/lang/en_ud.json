@@ -39,5 +39,18 @@
   "item.armored.polished_amethyst": "ʇsʎɥʇǝɯⱯ pǝɥsıןoԀ",
   "item.armored.polished_coraline_amethyst": "ʇsʎɥʇǝɯⱯ ǝuıןɐɹoƆ pǝɥsıןoԀ",
   "item.armored.unprocessed_fiberglass": "ssɐןbɹǝqıℲ pǝssǝɔoɹdu∩",
-  "simulated.simulated_section.armored": "pǝɹoɯɹⱯ"
+  "simulated_section.armored.armored": "pǝɹoɯɹⱯ",
+  "tooltip.armored.breech_strength": "ɥʇbuǝɹʇS ɥɔǝǝɹᗺ",
+  "tooltip.armored.breech_strength.desc": "˙‾ɹǝʍoԀ ɹǝsɐꞀ %s‾ oʇ dn ǝןpuɐɥ ʎןǝɟɐs uɐɔ buısoןɔ ǝɥʇ sɐ sıɥʇ ɥʇıʍ ʇןınq suouuɐƆ",
+  "tooltip.armored.cannon_power_dispersion": "uoısɹǝdsıᗡ ɹǝʍoԀ uouuɐƆ",
+  "tooltip.armored.cannon_power_dispersion.goggles": "uoısɹǝdsıp ɹǝʍod ʇuǝʌǝɹd oʇ pǝpǝǝu ‾ןǝɹɹɐq ɹo ɹǝqɯɐɥɔ ɹǝd ɹǝʍoԀ ɹǝsɐꞀ %s ʇsɐǝן ʇⱯ‾",
+  "tooltip.armored.material_properties": "sǝıʇɹǝdoɹԀ uouuɐƆ",
+  "tooltip.armored.on_failure": "ǝɹnןıɐℲ uO",
+  "tooltip.armored.on_failure.fragment": "˙ǝɹnןıɐɟ uo ‾sʇuǝɯbɐɹɟ‾ uouuɐɔ ǝɥ⟘",
+  "tooltip.armored.on_failure.rupture": "˙ǝɹnןıɐɟ uo ‾sǝɹnʇdnɹ‾ uouuɐɔ ǝɥ⟘",
+  "tooltip.armored.strength": "ɥʇbuǝɹʇS",
+  "tooltip.armored.strength.goggles": "‾ssǝɹʇS ɹǝsɐꞀ %s‾",
+  "tooltip.armored.strength.unlimited": "pǝʇıɯıןu∩",
+  "tooltip.armored.weight_impact": "ʇɔɐdɯI ʇɥbıǝM",
+  "tooltip.armored.weight_impact.goggles": "‾WԀᴚ x%s‾"
 }

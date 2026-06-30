@@ -5,6 +5,8 @@ import net.acnotaname.armored.network.ArmoredPacket;
 import net.acnotaname.armored.network.ClientboundLaserExplodePacket;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.level.Level;
@@ -57,6 +59,10 @@ public class LaserExplosion extends CustomExplosion.Impl
         if(CBCConfigs.server().munitions.projectilesChangeSurroundings.get() && !changedBlocks.contains(pos))
         {
             BlockState transformed = BlockGlassingTransformationHandler.transformBlock(blockState);
+            if(transformed.isAir())
+            {
+                level.playSound(null, pos, SoundEvents.FIRE_EXTINGUISH, SoundSource.BLOCKS, 1F, 2.6F + (level.random.nextFloat() - level.random.nextFloat()) * 0.8F);
+            }
             level.setBlock(pos, transformed, 11);
             changedBlocks.add(pos);
         }

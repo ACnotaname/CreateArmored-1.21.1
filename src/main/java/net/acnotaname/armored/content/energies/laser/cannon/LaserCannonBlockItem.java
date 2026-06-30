@@ -38,12 +38,14 @@ public class LaserCannonBlockItem <T extends Block & LaserCannonBlock> extends B
         this.cannonBlock = block;
     }
 
+    @Override
     public void appendHoverText(ItemStack stack, Item.TooltipContext ctx, List<Component> tooltip, TooltipFlag flag)
     {
         super.appendHoverText(stack, ctx, tooltip, flag);
         appendCannonBlockText(stack, ctx, tooltip, flag, this.cannonBlock);
     }
 
+    @Override
     public InteractionResult place(BlockPlaceContext context)
     {
         InteractionResult result = super.place(context);
@@ -67,16 +69,16 @@ public class LaserCannonBlockItem <T extends Block & LaserCannonBlock> extends B
             BigCannonMaterialProperties material = block.getCannonMaterial().properties();
             Minecraft mc = Minecraft.getInstance();
             boolean hasGoggles = GogglesItem.isWearingGoggles(mc.player);
-            String rootKey = "block.createbigcannons.cannon.tooltip";
-            tooltip.add(Component.literal(I18n.get(rootKey + ".materialProperties")).withStyle(ChatFormatting.GRAY));
+            String rootKey = "tooltip.armored";
+            tooltip.add(Component.literal(I18n.get(rootKey + ".material_properties")).withStyle(ChatFormatting.GRAY));
 
             String key = rootKey + ".strength";
             tooltip.add(Component.literal(" " + I18n.get(key)).withStyle(ChatFormatting.GRAY));
             float rawStrength = (float) material.maxSafePropellantStress();
             if(hasGoggles)
             {
-                String strength = rawStrength > 1000.0F ? I18n.get(rootKey + ".strength.unlimited") : String.format("%.2f", rawStrength);
-                tooltip.addAll(TooltipHelper.cutStringTextComponent(I18n.get(rootKey + ".strength.goggles", strength), palette.primary(), palette.highlight(), 2));
+                String strength = rawStrength > 1000.0F ? I18n.get(key + ".unlimited") : String.format("%.2f", rawStrength);
+                tooltip.addAll(TooltipHelper.cutStringTextComponent(I18n.get(key + ".goggles", strength), palette.primary(), palette.highlight(), 2));
             }
             else
             {
@@ -85,24 +87,24 @@ public class LaserCannonBlockItem <T extends Block & LaserCannonBlock> extends B
                 tooltip.add(getNoGogglesMeter(strength, false, true));
             }
 
-            key = rootKey + ".cannonJamming";
+            key = rootKey + ".cannon_power_dispersion";
             tooltip.add(Component.literal(" " + I18n.get(key)).withStyle(ChatFormatting.GRAY));
             double minVelPerBarrel = material.minimumVelocityPerBarrel();
             if(hasGoggles)
             {
-                tooltip.addAll(TooltipHelper.cutStringTextComponent(I18n.get(rootKey + ".cannonJamming.goggles", String.format("%.2f", minVelPerBarrel * (double)20.0F)), palette.primary(), palette.highlight(), 2));
+                tooltip.addAll(TooltipHelper.cutStringTextComponent(I18n.get(key + ".goggles", String.format("%.2f", minVelPerBarrel)), palette.primary(), palette.highlight(), 2));
             }
             else
             {
                 tooltip.add(getNoGogglesMeter(minVelPerBarrel < (double)1.0F ? 0 : Mth.ceil(minVelPerBarrel * (double)5.0F / (double)6.0F), false, true));
             }
 
-            key = rootKey + ".weightImpact";
+            key = rootKey + ".weight_impact";
             tooltip.add(Component.literal(" " + I18n.get(key)).withStyle(ChatFormatting.GRAY));
             float weightImpact = material.weight();
             if(hasGoggles)
             {
-                tooltip.addAll(TooltipHelper.cutStringTextComponent(I18n.get(rootKey + ".weightImpact.goggles", String.format("%.2f", weightImpact)), palette.primary(), palette.highlight(), 2));
+                tooltip.addAll(TooltipHelper.cutStringTextComponent(I18n.get(key + ".goggles", String.format("%.2f", weightImpact)), palette.primary(), palette.highlight(), 2));
             }
             else
             {
@@ -111,12 +113,12 @@ public class LaserCannonBlockItem <T extends Block & LaserCannonBlock> extends B
 
             if(block.getDefaultOpeningType() == BigCannonEnd.CLOSED)
             {
-                key = rootKey + ".breechStrength";
+                key = rootKey + ".breech_strength";
                 tooltip.add(Component.literal(" " + I18n.get(key)).withStyle(ChatFormatting.GRAY));
                 float breechStrength = (float) BigCannonBreechStrengthHandler.getStrength(block, material.maxSafePropellantStress());
                 if (hasGoggles)
                 {
-                    tooltip.addAll(TooltipHelper.cutStringTextComponent(I18n.get(rootKey + ".breechStrength.desc", breechStrength), palette.primary(), palette.highlight(), 2));
+                    tooltip.addAll(TooltipHelper.cutStringTextComponent(I18n.get(key + ".desc", breechStrength), palette.primary(), palette.highlight(), 2));
                 }
                 else
                 {
@@ -126,10 +128,10 @@ public class LaserCannonBlockItem <T extends Block & LaserCannonBlock> extends B
                 }
             }
 
-            key = I18n.get(rootKey + ".onFailure");
-            tooltip.add(Component.literal(" " + key).withStyle(ChatFormatting.GRAY));
-            String failKey = material.failureMode() == BigCannonMaterialProperties.FailureMode.RUPTURE ? ".onFailure.rupture" : ".onFailure.fragment";
-            tooltip.addAll(TooltipHelper.cutStringTextComponent(I18n.get(rootKey + failKey), palette.primary(), palette.highlight(), 2));
+            key = rootKey + ".on_failure";
+            tooltip.add(Component.literal(" " + I18n.get(key)).withStyle(ChatFormatting.GRAY));
+            String failKey = material.failureMode() == BigCannonMaterialProperties.FailureMode.RUPTURE ? ".rupture" : ".fragment";
+            tooltip.addAll(TooltipHelper.cutStringTextComponent(I18n.get(key + failKey), palette.primary(), palette.highlight(), 2));
         }
     }
 
