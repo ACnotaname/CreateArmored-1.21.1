@@ -1,7 +1,9 @@
 package net.acnotaname.armored.content.energies.laser.munitions;
 
+import com.mojang.datafixers.util.Pair;
 import net.acnotaname.armored.index.ArmoredBlocks;
 import net.acnotaname.armored.network.ClientboundLaserExplodePacket;
+import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
@@ -14,8 +16,12 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
+import rbasamoyai.createbigcannons.munitions.ProjectileContext;
 import rbasamoyai.createbigcannons.munitions.big_cannon.AbstractBigCannonProjectile;
 import rbasamoyai.createbigcannons.remix.CustomExplosion;
+
+import java.util.HashSet;
+import java.util.Set;
 
 public class LightWaveProjectile extends LaserProjectile
 {
@@ -28,6 +34,13 @@ public class LightWaveProjectile extends LaserProjectile
     public BlockState getRenderedBlockState()
     {
         return ArmoredBlocks.LIGHT_WAVE_PROJECTILE.getDefaultState().setValue(LaserBlock.COLOR, LaserBlock.LaserColor.byColor(entityData.get(COLOR))).setValue(BlockStateProperties.FACING, Direction.NORTH);
+    }
+
+    @Override
+    protected Pair<Set<BlockPos>, ImpactResult.KinematicOutcome> getBrokenBlocksAndPenetration(ProjectileContext projectileContext, double momentum)
+    {
+        Pair<Set<BlockPos>, ImpactResult.KinematicOutcome> pair = super.getBrokenBlocksAndPenetration(projectileContext, momentum);
+        return new Pair<>(new HashSet<>(), pair.getSecond());
     }
 
     @Override

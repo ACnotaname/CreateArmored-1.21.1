@@ -1,5 +1,6 @@
 package net.acnotaname.armored.content.energies.laser.munitions;
 
+import com.mojang.datafixers.util.Pair;
 import net.acnotaname.armored.data.IntegratedPropellantProjectilePropertiesComponent;
 import net.acnotaname.armored.data.LaserProjectileProperties;
 import net.acnotaname.armored.index.ArmoredBlocks;
@@ -26,6 +27,7 @@ import net.minecraft.world.level.block.LiquidBlock;
 import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
+import net.minecraft.world.level.material.FluidState;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.HitResult;
@@ -51,7 +53,9 @@ import rbasamoyai.createbigcannons.network.ClientboundPlayBlockHitEffectPacket;
 import rbasamoyai.createbigcannons.remix.CustomExplosion;
 import rbasamoyai.createbigcannons.utils.CBCUtils;
 
+import java.util.HashSet;
 import java.util.Map;
+import java.util.Set;
 
 public class LaserProjectile extends AbstractBigCannonProjectile  implements IntegratedPropellantProjectile
 {
@@ -155,95 +159,60 @@ public class LaserProjectile extends AbstractBigCannonProjectile  implements Int
         return ArmoredMunitionProperties.LASER_PROJECTILE.getPropertiesOf(this);
     }
 
-    //TODO (For next three) make it so the impact area of lasers is expanded based on current mass, but maybe not quite like hitboxes (or maybe reduce hitboxes a lil)
     @Override
     protected ImpactResult calculateBlockPenetration(ProjectileContext projectileContext, BlockState state, BlockHitResult blockHitResult)
     {
-        //The code for calculateBlockPenetration() but cleaned up and adjusted for multiple explosions
+        //Based on code for super.calculateBlockPenetration()
         BlockPos pos = blockHitResult.getBlockPos();
         Vec3 hitLoc = blockHitResult.getLocation();
         BallisticPropertiesComponent ballistics = this.getBallisticProperties();
-        BlockArmorPropertiesProvider blockArmor = BlockArmorPropertiesHandler.getProperties(state);
-        boolean unbreakable = projectileContext.griefState() == CBCCfgMunitions.GriefState.NO_DAMAGE || state.getDestroySpeed(this.level(), pos) == -1.0F || !ProjectileDamageHooks.canDamageTerrain(this.level(), pos);
         Vec3 curVel = this.getDeltaMovement().add(this.getForces(this.position(), this.getDeltaMovement()));
-        Vec3 normal = CBCUtils.getSurfaceNormalVector(this.level(), blockHitResult);
-        double incidence = Math.max(0.0F, curVel.normalize().dot(normal.reverse()));
         double velMag = curVel.length();
         double mass = this.getProjectileMass();
-        double incidentVel = velMag * incidence;
+        double incidentVel = velMag * Math.max(0.0F, curVel.normalize().dot(CBCUtils.getSurfaceNormalVector(this.level(), blockHitResult).reverse()));
         double momentum = mass * incidentVel * ((double)1.0F + Math.max(0.0F, (velMag - (double)CBCConfigs.server().munitions.minVelocityForPenetrationBonus.getF()) * (double)CBCConfigs.server().munitions.penetrationBonusScale.getF()));
-        double toughness = blockArmor.toughness(this.level(), state, pos, true);
-        double hardnessPenalty = blockArmor.hardness(this.level(), state, pos, true) - (double)ballistics.penetration();
-        double bounceBonus = Math.max((double)1.0F - hardnessPenalty, 0.0F);
-        double projectileDeflection = ballistics.deflection();
-        double baseChance = CBCConfigs.server().munitions.baseProjectileBounceChance.getF();
-        double bounceChance = !(projectileDeflection < 0.01) && !(incidence > projectileDeflection) ? Math.max(baseChance, (double)1.0F - incidence / projectileDeflection) * bounceBonus : (double)0.0F;
-        boolean surfaceImpact = this.canHitSurface();
-        boolean canBounce = CBCConfigs.server().munitions.projectilesCanBounce.get();
-        boolean blockBroken = (toughness - momentum) < 0.01 && !unbreakable;
-        AbstractCannonProjectile.ImpactResult.KinematicOutcome outcome;
-        if(surfaceImpact && canBounce && this.level().getRandom().nextDouble() < bounceChance)
-        {
-            outcome = ImpactResult.KinematicOutcome.BOUNCE;
-        }
-        else if(blockBroken && !this.level().isClientSide)
-        {
-            outcome = ImpactResult.KinematicOutcome.PENETRATE;
-        }
-        else
-        {
-            outcome = ImpactResult.KinematicOutcome.STOP;
-        }
+        Pair<Set<BlockPos>, ImpactResult.KinematicOutcome> pair = getBrokenBlocksAndPenetration(projectileContext, momentum);
+        Set<BlockPos> brokenBlocks = pair.getFirst();
+        ImpactResult.KinematicOutcome outcome = pair.getSecond();
 
-        float durabilityPenalty = ((float)Math.max(0.0F, hardnessPenalty) + 1.0F) * (float)toughness / (float)incidentVel;
         state.onProjectileHit(this.level(), state, blockHitResult, this);
         if(!this.level().isClientSide)
         {
-            boolean bounced = outcome == ImpactResult.KinematicOutcome.BOUNCE;
-            Vec3 effectNormal;
-            if(bounced)
+            Vec3 effectNormal = curVel.reverse();
+            for(BlockPos brokenBlock : brokenBlocks)
             {
-                effectNormal = curVel.subtract(normal.scale(normal.dot(curVel) * 1.7F));
-            }
-            else
-            {
-                effectNormal = curVel.reverse();
-            }
-
-            for(BlockState state1 : blockArmor.containedBlockStates(this.level(), state, pos.immutable(), true))
-            {
-                projectileContext.addPlayedEffect(new ClientboundPlayBlockHitEffectPacket(state1, this.getType(), bounced, true, hitLoc.x, hitLoc.y, hitLoc.z, (float)effectNormal.x, (float)effectNormal.y, (float)effectNormal.z));
+                BlockState blockState = this.level().getBlockState(brokenBlock);
+                BlockArmorPropertiesProvider blockArmor = BlockArmorPropertiesHandler.getProperties(blockState);
+                for(BlockState subState : blockArmor.containedBlockStates(this.level(), blockState, pos.immutable(), true))
+                {
+                    projectileContext.addPlayedEffect(new ClientboundPlayBlockHitEffectPacket(subState, this.getType(), false, true, hitLoc.x, hitLoc.y, hitLoc.z, (float)effectNormal.x, (float)effectNormal.y, (float)effectNormal.z));
+                }
             }
         }
 
-        if(blockBroken)
+        if(!brokenBlocks.isEmpty())
         {
-            this.setProjectileMass(incidentVel < 1.0E-4 ? 0.0F : Math.max(this.getProjectileMass() - durabilityPenalty, 0.0F));
-            this.level().setBlock(pos, Blocks.AIR.defaultBlockState(), 11);
-            float f = (float) toughness / (float) momentum;
-            float overPenetrationPower = f < 0.15F ? 2.0F - 2.0F * f : 0.0F;
-            if (overPenetrationPower > 0.0F && outcome == ImpactResult.KinematicOutcome.PENETRATE)
+            for(BlockPos brokenBlock : brokenBlocks)
             {
-                projectileContext.queueExplosion(pos, overPenetrationPower);
+                BlockArmorPropertiesProvider blockArmor = BlockArmorPropertiesHandler.getProperties(this.level().getBlockState(brokenBlock));
+                double toughness = blockArmor.toughness(this.level(), this.level().getBlockState(brokenBlock), brokenBlock, true);
+                double hardnessPenalty = blockArmor.hardness(this.level(), this.level().getBlockState(brokenBlock), brokenBlock, true) - (double)ballistics.penetration();
+                float durabilityPenalty = ((float)Math.max(0.0F, hardnessPenalty) + 1.0F) * (float)toughness / (float)incidentVel;
+
+                this.setProjectileMass(incidentVel < 1.0E-4 ? 0.0F : Math.max(this.getProjectileMass() - durabilityPenalty, 0.0F));
+                this.level().setBlock(brokenBlock, Blocks.AIR.defaultBlockState(), 11);
+            }
+            if(outcome == ImpactResult.KinematicOutcome.PENETRATE)
+            {
+                projectileContext.queueExplosion(pos, 1 + (this.getProjectileMass() / 5.0F));
             }
         }
         else
         {
-            if(outcome == ImpactResult.KinematicOutcome.STOP)
-            {
-                this.setProjectileMass(0.0F);
-                if(!this.level().isClientSide)
-                {
-                    this.impactPos = blockHitResult.getBlockPos();
-                }
-            }
-            else
-            {
-                this.setProjectileMass(incidentVel < 1.0E-4 ? 0.0F : Math.max(this.getProjectileMass() - durabilityPenalty / 2.0F, 0.0F));
-            }
-
+            this.setProjectileMass(0.0F);
             if(!this.level().isClientSide)
             {
+                this.impactPos = blockHitResult.getBlockPos();
                 Vec3 spallLoc = hitLoc.add(curVel.normalize().scale(2.0F));
                 CustomExplosion.Impl explosion = getExplosion(this.level(), this, this.indirectArtilleryFire(false), spallLoc.x, spallLoc.y, spallLoc.z, 2.0F, 2.0F, Explosion.BlockInteraction.KEEP);
                 CreateBigCannons.handleCustomExplosion(this.level(), explosion);
@@ -256,20 +225,45 @@ public class LaserProjectile extends AbstractBigCannonProjectile  implements Int
         return new AbstractCannonProjectile.ImpactResult(outcome, false);
     }
 
-    protected boolean onImpactFluid(ProjectileContext projectileContext, BlockState blockState, BlockPos fluidPos, Vec3 impactPos, BlockHitResult fluidHitResult)
+    //TODO Fix calculations
+    protected Pair<Set<BlockPos>, ImpactResult.KinematicOutcome> getBrokenBlocksAndPenetration(ProjectileContext projectileContext, double momentum)
     {
-        boolean bounce = super.onImpactFluid(projectileContext, blockState, this.level().getFluidState(fluidPos), impactPos, fluidHitResult);
-        if(!bounce)
+        Set<BlockPos> brokenBlocks = new HashSet<>();
+        BlockPos.betweenClosedStream(this.getBoundingBox().move(this.getOrientation())).forEach((p) ->
         {
-            projectileContext.queueExplosion(blockPosition(), 2);
-        }
-        return bounce;
+            BlockState state = this.level().getBlockState(p);
+            BlockArmorPropertiesProvider blockArmor = BlockArmorPropertiesHandler.getProperties(state);
+            boolean unbreakable = projectileContext.griefState() == CBCCfgMunitions.GriefState.NO_DAMAGE || state.getDestroySpeed(this.level(), p) == -1.0F || !ProjectileDamageHooks.canDamageTerrain(this.level(), p);
+            double toughness = blockArmor.toughness(this.level(), state, p, true);
+            if(!state.isAir() && (toughness - momentum) < 0.01 && !unbreakable)
+            {
+                brokenBlocks.add(p);
+            }
+        });
+        ImpactResult.KinematicOutcome outcome = (!brokenBlocks.isEmpty() && !this.level().isClientSide) ? ImpactResult.KinematicOutcome.PENETRATE : ImpactResult.KinematicOutcome.STOP;
+        return new Pair<>(brokenBlocks, outcome);
     }
 
     @Override
+    protected boolean onImpactFluid(ProjectileContext projectileContext, BlockState blockState, FluidState fluidState, Vec3 impactPos, BlockHitResult fluidHitResult)
+    {
+        Vec3 accel = this.getForces(this.position(), this.getDeltaMovement());
+        Vec3 curVel = this.getDeltaMovement().add(accel);
+        if(!this.level().isClientSide)
+        {
+            Vec3 effectNormal = curVel.reverse();
+            Vec3 fluidExplosionPos = fluidHitResult.getLocation();
+            projectileContext.addPlayedEffect(new ClientboundPlayBlockHitEffectPacket(blockState, this.getType(), false, true, fluidExplosionPos.x, fluidExplosionPos.y, fluidExplosionPos.z, (float)effectNormal.x, (float)effectNormal.y, (float)effectNormal.z));
+        }
+        projectileContext.queueExplosion(blockPosition(), 1 + (this.getProjectileMass() / 5.0F));
+        return false;
+    }
+
+    //TODO Simplify this
+    @Override
     protected void clipAndDamage()
     {
-        //Literally just the normal code for clipAndDamage() but cleaned up and with LaserExplosion
+        //The code for clipAndDamage() but cleaned up, checking surrounding blocks and with custom Explosion
         ProjectileContext projCtx = new ProjectileContext(this, CBCConfigs.server().munitions.damageRestriction.get());
         Vec3 pos = this.position();
         Vec3 currentStart = pos;
@@ -301,10 +295,11 @@ public class LaserProjectile extends AbstractBigCannonProjectile  implements Int
             if(fluidResult.getType() != HitResult.Type.MISS)
             {
                 BlockPos fluidPos = fluidResult.getBlockPos();
-                BlockState state = this.level().getBlockState(fluidPos);
-                if(state.getBlock() instanceof LiquidBlock)
+                BlockState blockState = this.level().getBlockState(fluidPos);
+                FluidState fluidState = this.level().getFluidState(fluidPos);
+                if(blockState.getBlock() instanceof LiquidBlock)
                 {
-                    stop = this.onImpactFluid(projCtx, state, fluidPos, fluidResult.getLocation(), fluidResult);
+                    stop = this.onImpactFluid(projCtx, blockState, fluidState, fluidResult.getLocation(), fluidResult);
                     if(stop)
                     {
                         currentEnd = blockResult.getLocation();
@@ -346,12 +341,21 @@ public class LaserProjectile extends AbstractBigCannonProjectile  implements Int
 
             currentStart = currentEnd;
             t -= disp.length() / velMag;
-            if(blockResult.getType() != HitResult.Type.MISS)
+            Set<BlockPos> hitBlocks = new HashSet<>();
+            BlockPos.betweenClosedStream(this.getBoundingBox().move(blockResult.getLocation().subtract(pos))).forEach((b) ->
+            {
+                BlockState state = this.level().getBlockState(b);
+                if(!state.isAir())
+                {
+                    hitBlocks.add(b);
+                }
+            });
+            if(blockResult.getType() != HitResult.Type.MISS || !hitBlocks.isEmpty())
             {
                 BlockPos bpos = blockResult.getBlockPos().immutable();
                 BlockState state = this.level().getChunkAt(bpos).getBlockState(bpos);
                 ImpactResult result = this.calculateBlockPenetration(projCtx, state, blockResult);
-                switch (result.kinematics().ordinal())
+                switch(result.kinematics().ordinal())
                 {
                     case 0:
                         this.lastPenetratedBlock = state;
