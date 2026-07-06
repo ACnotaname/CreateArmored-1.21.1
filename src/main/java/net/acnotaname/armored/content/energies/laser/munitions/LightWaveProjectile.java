@@ -14,13 +14,13 @@ import net.minecraft.world.level.Explosion;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
+import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 import rbasamoyai.createbigcannons.munitions.ProjectileContext;
 import rbasamoyai.createbigcannons.munitions.big_cannon.AbstractBigCannonProjectile;
 import rbasamoyai.createbigcannons.remix.CustomExplosion;
 
-import java.util.HashSet;
 import java.util.Set;
 
 public class LightWaveProjectile extends LaserProjectile
@@ -37,10 +37,10 @@ public class LightWaveProjectile extends LaserProjectile
     }
 
     @Override
-    protected Pair<Set<BlockPos>, ImpactResult.KinematicOutcome> getBrokenBlocksAndPenetration(ProjectileContext projectileContext, double momentum)
+    protected Pair<Set<BlockPos>, ImpactResult.KinematicOutcome> getBrokenBlocksAndPenetration(ProjectileContext projectileContext, Vec3 hitLoc, double momentum)
     {
-        Pair<Set<BlockPos>, ImpactResult.KinematicOutcome> pair = super.getBrokenBlocksAndPenetration(projectileContext, momentum);
-        return new Pair<>(new HashSet<>(), pair.getSecond());
+        Pair<Set<BlockPos>, ImpactResult.KinematicOutcome> pair = super.getBrokenBlocksAndPenetration(projectileContext, hitLoc, momentum);
+        return new Pair<>(pair.getFirst(), pair.getSecond() == ImpactResult.KinematicOutcome.PENETRATE ? ImpactResult.KinematicOutcome.BOUNCE : pair.getSecond());
     }
 
     @Override
@@ -52,6 +52,12 @@ public class LightWaveProjectile extends LaserProjectile
     @Override
     public @NotNull EntityDimensions getDimensions(Pose pose)
     {
-        return super.getDimensions(pose).scale(3.0F, 0.5F);
+        return super.getDimensions(pose).scale(3, 0.5F);
+    }
+
+    @Override
+    public boolean isInGround()
+    {
+        return super.isInGround();
     }
 }

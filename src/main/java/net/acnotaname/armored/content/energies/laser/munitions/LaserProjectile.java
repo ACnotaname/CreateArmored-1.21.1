@@ -57,6 +57,7 @@ import java.util.HashSet;
 import java.util.Map;
 import java.util.Set;
 
+//In this class and it's inheritors BOUNCE is used for phasing. TODO Tune values, add side explosions?, optimize.
 public class LaserProjectile extends AbstractBigCannonProjectile  implements IntegratedPropellantProjectile
 {
     protected static final EntityDataAccessor<Integer> COLOR = SynchedEntityData.defineId(LaserProjectile.class, EntityDataSerializers.INT);
@@ -171,7 +172,7 @@ public class LaserProjectile extends AbstractBigCannonProjectile  implements Int
         double mass = this.getProjectileMass();
         double incidentVel = velMag * Math.max(0.0F, curVel.normalize().dot(CBCUtils.getSurfaceNormalVector(this.level(), blockHitResult).reverse()));
         double momentum = mass * incidentVel * ((double)1.0F + Math.max(0.0F, (velMag - (double)CBCConfigs.server().munitions.minVelocityForPenetrationBonus.getF()) * (double)CBCConfigs.server().munitions.penetrationBonusScale.getF()));
-        Pair<Set<BlockPos>, ImpactResult.KinematicOutcome> pair = getBrokenBlocksAndPenetration(projectileContext, momentum);
+        Pair<Set<BlockPos>, ImpactResult.KinematicOutcome> pair = getBrokenBlocksAndPenetration(projectileContext, hitLoc, momentum);
         Set<BlockPos> brokenBlocks = pair.getFirst();
         ImpactResult.KinematicOutcome outcome = pair.getSecond();
 
@@ -190,8 +191,9 @@ public class LaserProjectile extends AbstractBigCannonProjectile  implements Int
             }
         }
 
-        if(!brokenBlocks.isEmpty())
+        if(outcome != ImpactResult.KinematicOutcome.STOP)
         {
+            boolean penetrated = outcome == ImpactResult.KinematicOutcome.PENETRATE;
             for(BlockPos brokenBlock : brokenBlocks)
             {
                 BlockArmorPropertiesProvider blockArmor = BlockArmorPropertiesHandler.getProperties(this.level().getBlockState(brokenBlock));
@@ -199,12 +201,16 @@ public class LaserProjectile extends AbstractBigCannonProjectile  implements Int
                 double hardnessPenalty = blockArmor.hardness(this.level(), this.level().getBlockState(brokenBlock), brokenBlock, true) - (double)ballistics.penetration();
                 float durabilityPenalty = ((float)Math.max(0.0F, hardnessPenalty) + 1.0F) * (float)toughness / (float)incidentVel;
 
-                this.setProjectileMass(incidentVel < 1.0E-4 ? 0.0F : Math.max(this.getProjectileMass() - durabilityPenalty, 0.0F));
-                this.level().setBlock(brokenBlock, Blocks.AIR.defaultBlockState(), 11);
+                this.setProjectileMass(incidentVel < 1.0E-4 ? 0.0F : Math.max(this.getProjectileMass() - durabilityPenalty / (penetrated ? 1 : 5), 0.0F));
+                if(penetrated)
+                {
+                    this.level().setBlock(brokenBlock, Blocks.AIR.defaultBlockState(), 11);
+                }
             }
-            if(outcome == ImpactResult.KinematicOutcome.PENETRATE)
+            projectileContext.queueExplosion(pos, 1 + (this.getProjectileMass() / 5.0F));
+            if(!penetrated)
             {
-                projectileContext.queueExplosion(pos, 1 + (this.getProjectileMass() / 5.0F));
+                //projectileContext.queueExplosion(this.getBoundingBox()., 1 + (this.getProjectileMass() / 5.0F));
             }
         }
         else
@@ -222,22 +228,23 @@ public class LaserProjectile extends AbstractBigCannonProjectile  implements Int
         }
 
         this.massLost = (float)(mass - (double)this.getProjectileMass()) / ballistics.durabilityMass();
-        return new AbstractCannonProjectile.ImpactResult(outcome, false);
+        boolean shatter = this.onImpact(blockHitResult, new ImpactResult(outcome, false), projectileContext);
+        return new AbstractCannonProjectile.ImpactResult(outcome, shatter);
     }
 
-    //TODO Fix calculations
-    protected Pair<Set<BlockPos>, ImpactResult.KinematicOutcome> getBrokenBlocksAndPenetration(ProjectileContext projectileContext, double momentum)
+    protected Pair<Set<BlockPos>, ImpactResult.KinematicOutcome> getBrokenBlocksAndPenetration(ProjectileContext projectileContext, Vec3 hitLoc, double momentum)
     {
         Set<BlockPos> brokenBlocks = new HashSet<>();
-        BlockPos.betweenClosedStream(this.getBoundingBox().move(this.getOrientation())).forEach((p) ->
+        BlockPos.betweenClosedStream(this.getBoundingBox().move(hitLoc.subtract(this.position()))).forEach((p) ->
         {
-            BlockState state = this.level().getBlockState(p);
+            BlockPos pos = p.immutable();
+            BlockState state = this.level().getBlockState(pos);
             BlockArmorPropertiesProvider blockArmor = BlockArmorPropertiesHandler.getProperties(state);
-            boolean unbreakable = projectileContext.griefState() == CBCCfgMunitions.GriefState.NO_DAMAGE || state.getDestroySpeed(this.level(), p) == -1.0F || !ProjectileDamageHooks.canDamageTerrain(this.level(), p);
-            double toughness = blockArmor.toughness(this.level(), state, p, true);
-            if(!state.isAir() && (toughness - momentum) < 0.01 && !unbreakable)
+            boolean unbreakable = projectileContext.griefState() == CBCCfgMunitions.GriefState.NO_DAMAGE || state.getDestroySpeed(this.level(), pos) == -1.0F || !ProjectileDamageHooks.canDamageTerrain(this.level(), pos);
+            double toughness = blockArmor.toughness(this.level(), state, pos, true);
+            if(!state.isAir() && ((toughness - momentum) < 0.01 && !unbreakable))
             {
-                brokenBlocks.add(p);
+                brokenBlocks.add(pos);
             }
         });
         ImpactResult.KinematicOutcome outcome = (!brokenBlocks.isEmpty() && !this.level().isClientSide) ? ImpactResult.KinematicOutcome.PENETRATE : ImpactResult.KinematicOutcome.STOP;
@@ -267,14 +274,16 @@ public class LaserProjectile extends AbstractBigCannonProjectile  implements Int
         ProjectileContext projCtx = new ProjectileContext(this, CBCConfigs.server().munitions.damageRestriction.get());
         Vec3 pos = this.position();
         Vec3 currentStart = pos;
-        double t = 1.0F;
+        double t = 1.0;
         int MAX_ITER = 100;
+        int i = 1;
         Vec3 originalVel = this.getDeltaMovement();
         Vec3 trajectory = originalVel.add(this.getForces(pos, originalVel));
         pos.add(trajectory);
         double velMag = trajectory.length();
         boolean shouldRemove = false;
         boolean stop = false;
+        boolean hasHit = false;
 
         for(int p = 0; p < MAX_ITER; ++p)
         {
@@ -315,14 +324,15 @@ public class LaserProjectile extends AbstractBigCannonProjectile  implements Int
             }
 
             Vec3 disp = currentEnd.subtract(currentStart);
-            AABB currentMovementRegion = this.getBoundingBox().expandTowards(disp).inflate(1.0F).move(currentStart.subtract(pos));
+            AABB aabb = this.getBoundingBox();
+            AABB currentMovementRegion = aabb.expandTowards(disp).inflate(1.0F).move(currentStart.subtract(pos));
 
             for(Entity target : this.level().getEntities(this, currentMovementRegion))
             {
                 if(!projCtx.hasHitEntity(target) && this.canHitEntity(target))
                 {
                     AABB targetBB = target.getBoundingBox();
-                    if(targetBB.intersects(this.getBoundingBox()) || targetBB.inflate((double)Math.max(this.getBbWidth(), this.getBbHeight()) * (double)0.5F).clip(currentStart, currentEnd).isPresent())
+                    if(targetBB.intersects(aabb) || targetBB.inflate((double)Math.max(this.getBbWidth(), this.getBbHeight()) * (double)0.5F).clip(currentStart, currentEnd).isPresent())
                     {
                         projCtx.addEntity(target);
                     }
@@ -339,44 +349,41 @@ public class LaserProjectile extends AbstractBigCannonProjectile  implements Int
                 break;
             }
 
+            Vec3 loopStart = currentStart;
             currentStart = currentEnd;
             t -= disp.length() / velMag;
-            Set<BlockPos> hitBlocks = new HashSet<>();
-            BlockPos.betweenClosedStream(this.getBoundingBox().move(blockResult.getLocation().subtract(pos))).forEach((b) ->
+            boolean hit = blockResult.getType() != HitResult.Type.MISS;
+            if(hit && hasHit)
             {
-                BlockState state = this.level().getBlockState(b);
-                if(!state.isAir())
-                {
-                    hitBlocks.add(b);
-                }
-            });
-            if(blockResult.getType() != HitResult.Type.MISS || !hitBlocks.isEmpty())
+                Vec3 vec3 = blockResult.getLocation().subtract(loopStart);
+                currentStart = loopStart.add(vec3.scale(1 / vec3.length() + 1));
+                blockResult = new BlockHitResult(currentStart, blockResult.getDirection(), BlockPos.containing(currentStart), blockResult.isInside());
+            }
+            else
             {
+                hasHit = false;
+            }
+            boolean hitSurround = BlockPos.betweenClosedStream(aabb.move(blockResult.getLocation().subtract(currentStart))).anyMatch(b -> !this.level().getBlockState(b).isAir());
+            if(hit || hitSurround)
+            {
+                hasHit = true;
                 BlockPos bpos = blockResult.getBlockPos().immutable();
                 BlockState state = this.level().getChunkAt(bpos).getBlockState(bpos);
                 ImpactResult result = this.calculateBlockPenetration(projCtx, state, blockResult);
-                switch(result.kinematics().ordinal())
+                switch(result.kinematics())
                 {
-                    case 0:
+                    case PENETRATE, BOUNCE:
                         this.lastPenetratedBlock = state;
                         this.penetrationTime = 2;
                         break;
-                    case 1:
-                        this.setDeltaMovement(trajectory.scale((double)1.0F - t));
+                    case STOP:
+                        this.setDeltaMovement(trajectory.scale(1 - t));
                         this.nextVelocity = Vec3.ZERO;
                         this.lastPenetratedBlock = state;
                         this.penetrationTime = 2;
                         this.setLocalSoundCooldown(3);
                         stop = true;
-                        shouldRemove = true;
                         break;
-                    case 2:
-                        this.setDeltaMovement(trajectory.scale((double)1.0F - t));
-                        Vec3 normal = CBCUtils.getSurfaceNormalVector(this.level(), blockResult);
-                        double elasticity = 1.7F;
-                        this.nextVelocity = trajectory.subtract(normal.scale(normal.dot(trajectory) * elasticity));
-                        this.setLocalSoundCooldown(3);
-                        stop = true;
                 }
                 shouldRemove |= result.shouldRemove();
             }
@@ -387,12 +394,9 @@ public class LaserProjectile extends AbstractBigCannonProjectile  implements Int
                 massLost += (massModifier / getBallisticProperties().durabilityMass());
             }
 
-            if(getProjectileMass() <= 0)
-            {
-                shouldRemove = true;
-            }
+            shouldRemove |= getProjectileMass() <= 0;
 
-            if(shouldRemove || stop || t <= (double)0.0F)
+            if(shouldRemove || stop || t <= 0)
             {
                 break;
             }
