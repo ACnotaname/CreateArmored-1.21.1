@@ -2,7 +2,6 @@ package net.acnotaname.armored.content.energies.laser.cannon;
 
 import com.simibubi.create.api.contraption.ContraptionType;
 import com.simibubi.create.content.contraptions.AssemblyException;
-import net.acnotaname.armored.content.energies.laser.munitions.LaserBlock;
 import net.acnotaname.armored.content.energies.laser.munitions.LaserProjectile;
 import net.acnotaname.armored.index.ArmoredCannonContraptions;
 import net.acnotaname.armored.index.ArmoredContraptions;
@@ -390,12 +389,11 @@ public class MountedLaserContraption extends AbstractMountedCannonContraption
         {
             projectile.addUntouchableEntity(vehicle, 1);
         }
-
         level.addFreshEntity(projectile);
+
         projectile.xRotO = projectile.getXRot();
         projectile.yRotO = projectile.getYRot();
         recoilMagnitude += projectile.addedRecoil();
-
         recoilMagnitude += propelCtx.recoil;
         recoilMagnitude *= CBCConfigs.server().cannons.bigCannonRecoilScale.getF();
         if(controller != null)

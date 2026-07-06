@@ -54,10 +54,4 @@ public class LightWaveProjectile extends LaserProjectile
     {
         return super.getDimensions(pose).scale(3, 0.5F);
     }
-
-    @Override
-    public boolean isInGround()
-    {
-        return super.isInGround();
-    }
 }

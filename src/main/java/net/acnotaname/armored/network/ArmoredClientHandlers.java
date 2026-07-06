@@ -15,8 +15,7 @@ public class ArmoredClientHandlers
         }
         Explosion explosion = switch(packet.explosionType())
         {
-            case LASER -> new LaserExplosion(minecraft.level, packet);
-            case LIGHT_WAVE -> new LaserExplosion(minecraft.level, packet);
+            case LASER, LIGHT_WAVE -> new LaserExplosion(minecraft.level, packet);
         };
         explosion.finalizeExplosion(true);
         minecraft.player.setDeltaMovement(minecraft.player.getDeltaMovement().add(packet.knockbackX(), packet.knockbackY(), packet.knockbackZ()));

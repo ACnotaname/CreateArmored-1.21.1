@@ -10,6 +10,7 @@ import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.material.FluidState;
 import net.minecraft.world.phys.Vec3;
@@ -27,6 +28,7 @@ public class LaserExplosion extends CustomExplosion.Impl
 {
     private final Set<BlockPos> changedBlocks = new HashSet<>();
     private final ClientboundLaserExplodePacket.LaserType laserType;
+    private int soundCooldown = 0;
 
     public LaserExplosion(Level level, @Nullable Entity source, @Nullable DamageSource damageSource, double toBlowX, double toBlowY, double toBlowZ, float blockRadius, float entityRadius, BlockInteraction interaction, ClientboundLaserExplodePacket.LaserType type)
     {
@@ -40,6 +42,7 @@ public class LaserExplosion extends CustomExplosion.Impl
         laserType = packet.explosionType();
     }
 
+    //TODO Write a good version of this to reduce lag
     @Override
     public void explode()
     {
@@ -61,9 +64,14 @@ public class LaserExplosion extends CustomExplosion.Impl
             BlockState transformed = BlockGlassingTransformationHandler.transformBlock(blockState);
             if(transformed.isAir())
             {
-                level.playSound(null, pos, SoundEvents.FIRE_EXTINGUISH, SoundSource.BLOCKS, 1F, 2.6F + (level.random.nextFloat() - level.random.nextFloat()) * 0.8F);
+                soundCooldown--;
+                if(soundCooldown <= 0)
+                {
+                    soundCooldown = 10;
+                    level.playSound(null, pos, SoundEvents.FIRE_EXTINGUISH, SoundSource.BLOCKS, 1F, 2.6F + (level.random.nextFloat() - level.random.nextFloat()) * 0.8F);
+                }
             }
-            level.setBlock(pos, transformed, 11);
+            level.setBlock(pos, transformed, Block.UPDATE_CLIENTS | Block.UPDATE_SUPPRESS_DROPS);
             changedBlocks.add(pos);
         }
     }
@@ -72,10 +80,10 @@ public class LaserExplosion extends CustomExplosion.Impl
     public void sendExplosionToClient(ServerPlayer serverPlayer)
     {
         double distSqr = serverPlayer.distanceToSqr(this.x, this.y, this.z);
-        if (distSqr < (double)10000.0F)
+        if (distSqr < 10000)
         {
-            float shake = Math.min(45.0F, this.blockSize * Math.max(1.0F - (float)distSqr / 100.0F, 0.0F) * 4.0F);
-            CreateBigCannons.shakePlayerScreen(serverPlayer, new ScreenShakeEffect(0, shake, shake * 0.5F, shake * 0.5F, 1.0F, 1.0F, 1.0F, this.x, this.y, this.z));
+            float shake = Math.min(45, this.blockSize * Math.max(1 - (float)distSqr / 100, 0) * 4);
+            CreateBigCannons.shakePlayerScreen(serverPlayer, new ScreenShakeEffect(0, shake, shake * 0.5F, shake * 0.5F, 1, 1, 1, this.x, this.y, this.z));
             Vec3 knockback = this.getHitPlayers().getOrDefault(serverPlayer, Vec3.ZERO);
             PacketDistributor.sendToPlayer(serverPlayer, new ArmoredPacket(new ClientboundLaserExplodePacket(this.x, this.y, this.z, this.blockSize, this.entitySize, this.getToBlow(), (float)knockback.x, (float)knockback.y, (float)knockback.z,laserType)));
         }
