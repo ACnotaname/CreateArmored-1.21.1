@@ -1,6 +1,7 @@
 package net.acnotaname.armored.content.energies.laser.munitions;
 
 import com.mojang.datafixers.util.Pair;
+import net.acnotaname.armored.data.BlockGlassingTransformationHandler;
 import net.acnotaname.armored.data.IntegratedPropellantProjectilePropertiesComponent;
 import net.acnotaname.armored.data.LaserProjectileProperties;
 import net.acnotaname.armored.index.ArmoredBlocks;
@@ -57,7 +58,7 @@ import java.util.HashSet;
 import java.util.Map;
 import java.util.Set;
 
-//In this class and it's inheritors BOUNCE is used for phasing. TODO Simplify, tune phasing explosion queueing
+//In this class and it's inheritors BOUNCE is used for phasing. TODO Simplify
 public class LaserProjectile extends AbstractBigCannonProjectile  implements IntegratedPropellantProjectile
 {
     protected static final EntityDataAccessor<Integer> COLOR = SynchedEntityData.defineId(LaserProjectile.class, EntityDataSerializers.INT);
@@ -197,33 +198,31 @@ public class LaserProjectile extends AbstractBigCannonProjectile  implements Int
             boolean penetrated = outcome == ImpactResult.KinematicOutcome.PENETRATE;
             for(BlockPos brokenBlock : brokenBlocks)
             {
-                BlockArmorPropertiesProvider blockArmor = BlockArmorPropertiesHandler.getProperties(this.level().getBlockState(brokenBlock));
-                double toughness = blockArmor.toughness(this.level(), this.level().getBlockState(brokenBlock), brokenBlock, true);
-                double hardnessPenalty = blockArmor.hardness(this.level(), this.level().getBlockState(brokenBlock), brokenBlock, true) - (double)ballistics.penetration();
-                float durabilityPenalty = ((float)Math.max(0, hardnessPenalty) + 1) * (float)toughness / (float)incidentVel;
+                BlockState blockState = this.level().getBlockState(brokenBlock);
+                BlockArmorPropertiesProvider blockArmor = BlockArmorPropertiesHandler.getProperties(blockState);
+                double toughness = blockArmor.toughness(this.level(), blockState, brokenBlock, true);
+                double hardnessPenalty = blockArmor.hardness(this.level(), blockState, brokenBlock, true) - (double)ballistics.penetration();
+                float durabilityPenalty = ((float)Math.max(0, hardnessPenalty) + 1) * (float) (toughness / incidentVel) * 2;
 
-                this.setProjectileMass(incidentVel < 1.0E-4 ? 0 : Math.max(this.getProjectileMass() - durabilityPenalty / (penetrated ? 1 : 5), 0));
+                this.setProjectileMass(incidentVel < 1.0E-4 ? 0 : Math.max(this.getProjectileMass() - durabilityPenalty, 0));
                 if(penetrated)
                 {
                     this.level().setBlock(brokenBlock, Blocks.AIR.defaultBlockState(), Block.UPDATE_CLIENTS | Block.UPDATE_SUPPRESS_DROPS);
                 }
             }
-            cooldown--;
+            cooldown -= getProjectileMass() >= 0 ? 1 : cooldown;
             if(cooldown <= 0)
             {
-
-                float range = 1 + this.getProjectileMass() / 5;
-                cooldown = range - 1;
-                projectileContext.queueExplosion(pos, range);
+                float radius = 1 + this.getProjectileMass() / 5;
+                cooldown = radius / 2 - 1;
+                projectileContext.queueExplosion(pos, radius);
                 if(!penetrated)
                 {
-                    range = 1 + (this.getProjectileMass() - 2) / 9;
-                    cooldown = range * 2 - 1;
+                    cooldown = radius - 1;
                     Direction direction = blockHitResult.getDirection();
                     Direction.Axis axis = direction.getAxis() == Direction.Axis.Y ? Direction.Axis.Z : Direction.Axis.Y;
-                    projectileContext.queueExplosion(pos, range);
-                    projectileContext.queueExplosion(pos.relative(direction.getClockWise(axis), Math.round(range)), range / 2);
-                    projectileContext.queueExplosion(pos.relative(direction.getCounterClockWise(axis), Math.round(range)), range / 2);
+                    projectileContext.queueExplosion(pos.relative(direction.getClockWise(axis), Math.round(radius)), radius / 2);
+                    projectileContext.queueExplosion(pos.relative(direction.getCounterClockWise(axis), Math.round(radius)), radius / 2);
                 }
             }
         }
@@ -420,7 +419,7 @@ public class LaserProjectile extends AbstractBigCannonProjectile  implements Int
             }
             else
             {
-                float massModifier = 0.05F;
+                float massModifier = 0.1F;
                 setProjectileMass(getProjectileMass() - massModifier);
                 massLost += (massModifier / getBallisticProperties().durabilityMass());
             }

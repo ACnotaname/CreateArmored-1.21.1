@@ -53,6 +53,6 @@ public class LightWaveProjectile extends LaserProjectile
     @Override
     public @NotNull EntityDimensions getDimensions(Pose pose)
     {
-        return super.getDimensions(pose)/*.scale((float) (1 - (1.0 / 54.0) * (this.getProjectileMass() - 2)))*/.scale(3, 0.5F);
+        return super.getDimensions(pose).scale(3, 0.5F);
     }
 }

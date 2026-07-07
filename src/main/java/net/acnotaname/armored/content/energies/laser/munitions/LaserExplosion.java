@@ -59,7 +59,7 @@ public class LaserExplosion extends CustomExplosion.Impl
     public void explode()
     {
         super.explode();
-        this.getToBlow().removeAll(this.getToBlow());
+        this.clearToBlow();
         /*ExplosionDamageCalculator damageCalculator = new CustomDamageCalculator();
         this.level.gameEvent(this.getDirectSourceEntity(), GameEvent.EXPLODE, new Vec3(this.x, this.y, this.z));
 
