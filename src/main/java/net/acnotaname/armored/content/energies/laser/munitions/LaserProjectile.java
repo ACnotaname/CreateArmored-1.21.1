@@ -57,7 +57,7 @@ import java.util.HashSet;
 import java.util.Map;
 import java.util.Set;
 
-//In this class and it's inheritors BOUNCE is used for phasing. TODO Simplify
+//In this class and it's inheritors BOUNCE is used for phasing. TODO Simplify, tune phasing explosion queueing
 public class LaserProjectile extends AbstractBigCannonProjectile  implements IntegratedPropellantProjectile
 {
     protected static final EntityDataAccessor<Integer> COLOR = SynchedEntityData.defineId(LaserProjectile.class, EntityDataSerializers.INT);
@@ -211,14 +211,17 @@ public class LaserProjectile extends AbstractBigCannonProjectile  implements Int
             cooldown--;
             if(cooldown <= 0)
             {
-                float range = 1 + (this.getProjectileMass() / 5);
+
+                float range = 1 + this.getProjectileMass() / 5;
                 cooldown = range - 1;
                 projectileContext.queueExplosion(pos, range);
                 if(!penetrated)
                 {
+                    range = 1 + (this.getProjectileMass() - 2) / 9;
                     cooldown = range * 2 - 1;
                     Direction direction = blockHitResult.getDirection();
                     Direction.Axis axis = direction.getAxis() == Direction.Axis.Y ? Direction.Axis.Z : Direction.Axis.Y;
+                    projectileContext.queueExplosion(pos, range);
                     projectileContext.queueExplosion(pos.relative(direction.getClockWise(axis), Math.round(range)), range / 2);
                     projectileContext.queueExplosion(pos.relative(direction.getCounterClockWise(axis), Math.round(range)), range / 2);
                 }
@@ -231,7 +234,7 @@ public class LaserProjectile extends AbstractBigCannonProjectile  implements Int
             {
                 this.impactPos = blockHitResult.getBlockPos();
                 Vec3 spallLoc = hitLoc.add(curVel.normalize().scale(2));
-                CustomExplosion.Impl explosion = getExplosion(this.level(), this, this.indirectArtilleryFire(false), spallLoc.x, spallLoc.y, spallLoc.z, 2, 2, Explosion.BlockInteraction.KEEP);
+                CustomExplosion.Impl explosion = getExplosion(this.level(), this, this.indirectArtilleryFire(true), spallLoc.x, spallLoc.y, spallLoc.z, 1, 1, Explosion.BlockInteraction.KEEP, new HashSet<>());
                 CreateBigCannons.handleCustomExplosion(this.level(), explosion);
                 SoundType sound = state.getSoundType();
                 this.level().playSound(null, spallLoc.x, spallLoc.y, spallLoc.z, sound.getBreakSound(), SoundSource.BLOCKS, sound.getVolume(), sound.getPitch());
@@ -413,7 +416,7 @@ public class LaserProjectile extends AbstractBigCannonProjectile  implements Int
                         stop = true;
                         break;
                 }
-                shouldRemove |= result.shouldRemove();
+                shouldRemove = result.shouldRemove();
             }
             else
             {
@@ -437,11 +440,13 @@ public class LaserProjectile extends AbstractBigCannonProjectile  implements Int
                 Vec3 oldVel = this.getDeltaMovement();
                 Explosion.BlockInteraction interaction = this.level().getGameRules().getBoolean(GameRules.RULE_BLOCK_EXPLOSION_DROP_DECAY) ? Explosion.BlockInteraction.DESTROY_WITH_DECAY : Explosion.BlockInteraction.DESTROY;
 
+                Set<BlockPos> alreadyChanged = new HashSet<>();
                 for(Map.Entry<BlockPos, Float> queued : projCtx.getQueuedExplosions().entrySet())
                 {
                     Vec3 impactPos = Vec3.atCenterOf(queued.getKey());
-                    CustomExplosion.Impl explosion = getExplosion(this.level(), this, this.indirectArtilleryFire(false), impactPos.x, impactPos.y, impactPos.z, queued.getValue(), queued.getValue(), interaction);
+                    LaserExplosion explosion = getExplosion(this.level(), this, this.indirectArtilleryFire(true), impactPos.x, impactPos.y, impactPos.z, queued.getValue(), queued.getValue(), interaction, alreadyChanged);
                     CreateBigCannons.handleCustomExplosion(this.level(), explosion);
+                    alreadyChanged = explosion.getChangedBlocks();
                 }
 
                 this.setDeltaMovement(oldVel);
@@ -464,9 +469,9 @@ public class LaserProjectile extends AbstractBigCannonProjectile  implements Int
         }
     }
 
-    public CustomExplosion.Impl getExplosion(Level level, @Nullable Entity source, @Nullable DamageSource damageSource, double toBlowX, double toBlowY, double toBlowZ, float blockRadius, float entityRadius, Explosion.BlockInteraction interaction)
+    public LaserExplosion getExplosion(Level level, @Nullable Entity source, @Nullable DamageSource damageSource, double toBlowX, double toBlowY, double toBlowZ, float blockRadius, float entityRadius, Explosion.BlockInteraction interaction, Set<BlockPos> alreadyChanged)
     {
-        return new LaserExplosion(level, source, damageSource, toBlowX, toBlowY, toBlowZ, blockRadius, entityRadius, interaction, ClientboundLaserExplodePacket.LaserType.LASER);
+        return new LaserExplosion(level, source, damageSource, toBlowX, toBlowY, toBlowZ, blockRadius, entityRadius, interaction, ClientboundLaserExplodePacket.LaserType.LASER, alreadyChanged);
     }
 
     @Override

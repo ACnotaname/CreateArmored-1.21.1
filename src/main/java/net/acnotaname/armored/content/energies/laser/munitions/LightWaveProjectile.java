@@ -21,6 +21,7 @@ import rbasamoyai.createbigcannons.munitions.ProjectileContext;
 import rbasamoyai.createbigcannons.munitions.big_cannon.AbstractBigCannonProjectile;
 import rbasamoyai.createbigcannons.remix.CustomExplosion;
 
+import java.util.Collection;
 import java.util.Set;
 
 public class LightWaveProjectile extends LaserProjectile
@@ -44,14 +45,14 @@ public class LightWaveProjectile extends LaserProjectile
     }
 
     @Override
-    public CustomExplosion.Impl getExplosion(Level level, @Nullable Entity source, @Nullable DamageSource damageSource, double toBlowX, double toBlowY, double toBlowZ, float blockRadius, float entityRadius, Explosion.BlockInteraction interaction)
+    public LaserExplosion getExplosion(Level level, @Nullable Entity source, @Nullable DamageSource damageSource, double toBlowX, double toBlowY, double toBlowZ, float blockRadius, float entityRadius, Explosion.BlockInteraction interaction, Set<BlockPos> alreadyChanged)
     {
-        return new LaserExplosion(level, source, damageSource, toBlowX, toBlowY, toBlowZ, blockRadius, entityRadius, interaction, ClientboundLaserExplodePacket.LaserType.LIGHT_WAVE);
+        return new LaserExplosion(level, source, damageSource, toBlowX, toBlowY, toBlowZ, blockRadius, entityRadius, interaction, ClientboundLaserExplodePacket.LaserType.LIGHT_WAVE, alreadyChanged);
     }
 
     @Override
     public @NotNull EntityDimensions getDimensions(Pose pose)
     {
-        return super.getDimensions(pose).scale(3, 0.5F);
+        return super.getDimensions(pose)/*.scale((float) (1 - (1.0 / 54.0) * (this.getProjectileMass() - 2)))*/.scale(3, 0.5F);
     }
 }
