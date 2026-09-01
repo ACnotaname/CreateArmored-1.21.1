@@ -16,7 +16,6 @@ import net.neoforged.neoforge.registries.DeferredRegister;
 
 import java.util.function.Supplier;
 
-//TODO
 public enum ArmoredParticleTypes
 {
     LASER(LaserParticleData::new);
