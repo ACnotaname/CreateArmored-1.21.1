@@ -3,6 +3,7 @@ package net.acnotaname.armored.util;
 import net.acnotaname.armored.content.energies.laser.munitions.LaserBlock;
 import net.acnotaname.armored.data.BlockGlassingTransformationHandler;
 import net.acnotaname.armored.index.ArmoredBlocks;
+import net.acnotaname.armored.index.ArmoredParticleTypes;
 import net.acnotaname.armored.network.ArmoredNetwork;
 import net.acnotaname.armored.network.ArmoredPacket;
 import net.neoforged.bus.api.IEventBus;
@@ -21,6 +22,7 @@ public class ArmoredEvents
         forgeEventBus.addListener(ArmoredEvents::onAddReloadListeners);
         modEventBus.addListener(ArmoredEvents::onRegisterPayloadHandlers);
         modEventBus.addListener(ArmoredEvents::onRegisterBlockColorHandlers);
+        modEventBus.addListener(ArmoredParticleTypes::registerFactories);
     }
 
     public static void onAddReloadListeners(AddReloadListenerEvent event)

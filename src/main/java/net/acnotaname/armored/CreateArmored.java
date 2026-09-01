@@ -50,6 +50,7 @@ public class CreateArmored
         ArmoredBlockEntities.register();
         ArmoredEntities.register();
         ArmoredCannonContraptions.register();
+        ArmoredParticleTypes.register(modEventBus);
 
         modContainer.registerConfig(ModConfig.Type.COMMON, Config.SPEC);
         modEventBus.addListener(ArmoredDatagen::gatherData);

@@ -58,10 +58,10 @@ import java.util.HashSet;
 import java.util.Map;
 import java.util.Set;
 
-//In this class and it's inheritors BOUNCE is used for phasing. TODO Simplify
+//In this class and it's inheritors BOUNCE is used for phasing. TODO Simplify, rework effects
 public class LaserProjectile extends AbstractBigCannonProjectile  implements IntegratedPropellantProjectile
 {
-    protected static final EntityDataAccessor<Integer> COLOR = SynchedEntityData.defineId(LaserProjectile.class, EntityDataSerializers.INT);
+    public static final EntityDataAccessor<Integer> COLOR = SynchedEntityData.defineId(LaserProjectile.class, EntityDataSerializers.INT);
     private float chargePower;
     private float stressOnCannon;
     private float spread;

@@ -2,7 +2,9 @@ package net.acnotaname.armored.content.energies.laser.cannon;
 
 import com.simibubi.create.api.contraption.ContraptionType;
 import com.simibubi.create.content.contraptions.AssemblyException;
+import net.acnotaname.armored.content.energies.laser.munitions.LaserBlock;
 import net.acnotaname.armored.content.energies.laser.munitions.LaserProjectile;
+import net.acnotaname.armored.effects.particles.LaserParticleData;
 import net.acnotaname.armored.index.ArmoredCannonContraptions;
 import net.acnotaname.armored.index.ArmoredContraptions;
 import net.minecraft.core.BlockPos;
@@ -410,8 +412,8 @@ public class MountedLaserContraption extends AbstractMountedCannonContraption
         float volume = 10.0F + soundPower * 30.0F;
         Vec3 plumePos = CBCCompatTransformers.transformVec3(level, spawnPos.subtract(vec), this.entity.position());
         propelCtx.smokeScale = Math.max(1.0F, propelCtx.smokeScale);
-        BigCannonPlumeParticleData plumeParticle = new BigCannonPlumeParticleData(propelCtx.smokeScale, propelCtx.chargesUsed, 10);
-        CannonBlastWaveEffectParticleData blastEffect = new CannonBlastWaveEffectParticleData(shakeDistance, CBCRegistryUtils.getSoundEventRegistry().wrapAsHolder(CBCSoundEvents.FIRE_BIG_CANNON.getMainEvent()), SoundSource.BLOCKS, volume, pitch, 2.0F, propelCtx.chargesUsed);
+        LaserParticleData plumeParticle = new LaserParticleData(10, propelCtx.smokeScale, LaserBlock.LaserColor.byColor(projectile.getEntityData().get(LaserProjectile.COLOR)));
+        LaserParticleData blastEffect = new LaserParticleData(20, propelCtx.smokeScale /2 , LaserBlock.LaserColor.byColor(projectile.getEntityData().get(LaserProjectile.COLOR)));
         Packet<?> blastWavePacket = new ClientboundLevelParticlesPacket(blastEffect, true, plumePos.x, plumePos.y, plumePos.z, 0.0F, 0.0F, 0.0F, 1.0F, 0);
         double blastDistSqr = (double)(volume * volume * 256.0F) * 1.21;
         Vec3 plumeDir = CBCCompatTransformers.transformLocationNormal(level, this.entity.blockPosition(), vec);

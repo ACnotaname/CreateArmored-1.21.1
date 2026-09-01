@@ -1,5 +1,6 @@
 package net.acnotaname.armored.content.energies.laser.munitions;
 
+import com.mojang.serialization.Codec;
 import com.mojang.serialization.MapCodec;
 import dev.simulated_team.simulated.util.SimColors;
 import net.acnotaname.armored.index.ArmoredBlockEntities;
@@ -77,6 +78,7 @@ public class LaserBlock extends InertProjectileBlock
         RED(DyeColor.RED.getTextColor(), DyeColor.RED.getSerializedName()),
         BLACK(DyeColor.BLACK.getTextColor(), DyeColor.BLACK.getSerializedName());
 
+        public static final Codec<LaserColor> CODEC = StringRepresentable.fromValues(LaserColor::values);
         private static final IntFunction<LaserColor> BY_COLOR = ByIdMap.sparse(LaserColor::getColor, values(), LaserColor.MEDIA_OURPLE);
         private final int color;
         private final String serializedName;
