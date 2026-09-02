@@ -19,6 +19,7 @@ public class ArmoredProcessingRecipeGen
         GENERATORS.add(new ArmoredPolishingRecipes(output, lookupProvider));
         GENERATORS.add(new ArmoredMixingRecipes(output, lookupProvider));
         GENERATORS.add(new ArmoredSequencedAssemblyRecipes(output, lookupProvider));
+        GENERATORS.add(new ArmoredIonizingRecipes(output, lookupProvider));
 
         return new DataProvider()
         {

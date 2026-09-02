@@ -5,6 +5,7 @@ import com.tterrag.registrate.util.nullness.NonNullSupplier;
 import dev.simulated_team.simulated.registrate.SimulatedRegistrate;
 import net.acnotaname.armored.CreateArmored;
 import net.acnotaname.armored.content.energies.laser.munitions.LaserLensBlockEntity;
+import net.acnotaname.armored.content.energies.plasma.ionizer.IonizerBlockEntity;
 import rbasamoyai.createbigcannons.cannons.big_cannons.BigCannonBlockEntity;
 import rbasamoyai.createbigcannons.cannons.big_cannons.breeches.screw_breech.ScrewBreechBlockEntity;
 import rbasamoyai.createbigcannons.cannons.big_cannons.breeches.screw_breech.ScrewBreechBlockEntityRenderer;
@@ -35,8 +36,10 @@ public class ArmoredBlockEntities
     public static final BlockEntityEntry<SlidingBreechBlockEntity> LASER_SLIDING_BREECH = REGISTRATE.blockEntity("laser_sliding_breech", SlidingBreechBlockEntity::new).visual(() -> SlidingBreechVisual::new, false)
             .renderer(() -> SlidingBreechBlockEntityRenderer::new).validBlocks(ArmoredBlocks.CAST_IRON_LASER_SLIDING_BREECH, ArmoredBlocks.BRONZE_LASER_SLIDING_BREECH, ArmoredBlocks.STEEL_LASER_SLIDING_BREECH).register();
 
-    public static final BlockEntityEntry<ScrewBreechBlockEntity>  LASER_SCREW_BREECH = REGISTRATE.blockEntity("laser_screw_breech", ScrewBreechBlockEntity::new).visual(ScrewBreechVisual::factory, false)
+    public static final BlockEntityEntry<ScrewBreechBlockEntity> LASER_SCREW_BREECH = REGISTRATE.blockEntity("laser_screw_breech", ScrewBreechBlockEntity::new).visual(ScrewBreechVisual::factory, false)
             .renderer(() -> ScrewBreechBlockEntityRenderer::new).validBlocks(ArmoredBlocks.STEEL_LASER_SCREW_BREECH, ArmoredBlocks.NETHERSTEEL_LASER_SCREW_BREECH).register();
+
+    public static final BlockEntityEntry<IonizerBlockEntity> IONIZER = REGISTRATE.blockEntity("ionizer", IonizerBlockEntity::new).validBlocks(ArmoredBlocks.COPPER_IONIZER, ArmoredBlocks.PLATINUM_IONIZER).register();
 
     public static void register()
     {

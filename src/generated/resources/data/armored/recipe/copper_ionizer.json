@@ -1,0 +1,30 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "/": {
+      "item": "create:brass_sheet"
+    },
+    "=": {
+      "item": "simulated:redstone_magnet"
+    },
+    "O": {
+      "item": "create:fluid_tank"
+    },
+    "_": {
+      "item": "create:golden_sheet"
+    },
+    "|": {
+      "item": "create:fluid_pipe"
+    }
+  },
+  "pattern": [
+    "_|/",
+    "=O=",
+    "_|/"
+  ],
+  "result": {
+    "count": 1,
+    "id": "armored:copper_ionizer"
+  }
+}

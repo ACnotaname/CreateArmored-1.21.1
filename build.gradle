@@ -139,6 +139,10 @@ dependencies {
     compileOnly("top.theillusivec4.curios:curios-neoforge:${curios_version}+${minecraft_version}:api")
     localRuntime("top.theillusivec4.curios:curios-neoforge:${curios_version}+${minecraft_version}")
 
+    //Jade
+    implementation "curse.maven:jade-324717:8591319"
+    implementation "curse.maven:jade-addons-583345:8777229"
+
     //JEI
     compileOnly "mezz.jei:jei-${minecraft_version}-neoforge-api:${jei_version}"
     localRuntime "mezz.jei:jei-${minecraft_version}-neoforge:${jei_version}"

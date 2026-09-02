@@ -1,0 +1,16 @@
+{
+  "type": "armored:ionizing",
+  "ingredients": [
+    {
+      "type": "neoforge:single",
+      "amount": 1,
+      "fluid": "minecraft:water"
+    }
+  ],
+  "results": [
+    {
+      "amount": 1,
+      "id": "minecraft:lava"
+    }
+  ]
+}

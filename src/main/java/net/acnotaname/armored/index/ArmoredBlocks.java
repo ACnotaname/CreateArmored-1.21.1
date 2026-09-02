@@ -1,5 +1,6 @@
 package net.acnotaname.armored.index;
 
+import com.simibubi.create.AllBlocks;
 import com.simibubi.create.AllItems;
 import com.simibubi.create.foundation.data.BlockStateGen;
 import com.simibubi.create.foundation.data.CreateRegistrate;
@@ -8,7 +9,9 @@ import com.tterrag.registrate.providers.RegistrateRecipeProvider;
 import com.tterrag.registrate.providers.loot.RegistrateBlockLootTables;
 import com.tterrag.registrate.util.entry.BlockEntry;
 import com.tterrag.registrate.util.nullness.NonNullUnaryOperator;
+import dev.propulsionteam.propulsionsimulated.registries.PropulsionBlocks;
 import dev.propulsionteam.propulsionsimulated.registries.PropulsionItems;
+import dev.simulated_team.simulated.index.SimBlocks;
 import dev.simulated_team.simulated.registrate.SimulatedRegistrate;
 import net.acnotaname.armored.CreateArmored;
 import net.acnotaname.armored.content.FiberOpticsBlock;
@@ -16,6 +19,7 @@ import net.acnotaname.armored.content.energies.laser.cannon.*;
 import net.acnotaname.armored.content.energies.laser.munitions.LaserBlock;
 import net.acnotaname.armored.content.energies.laser.munitions.LaserLensBlock;
 import net.acnotaname.armored.content.energies.laser.munitions.LightWaveBlock;
+import net.acnotaname.armored.content.energies.plasma.ionizer.IonizerBlock;
 import net.minecraft.data.recipes.RecipeCategory;
 import net.minecraft.data.recipes.ShapedRecipeBuilder;
 import net.minecraft.resources.ResourceLocation;
@@ -128,6 +132,21 @@ public class ArmoredBlocks
             .onRegister(CreateRegistrate.connectedTextures(() -> new LaserBuiltUpCannonCTBehavior(ArmoredSpriteShift.THICK_NETHERSTEEL_LASER_CHAMBER))).item(LaserCannonBlockItem::new).build().register();
     public static final BlockEntry<LaserScrewBreechBlock> NETHERSTEEL_LASER_SCREW_BREECH = REGISTRATE.block("nethersteel_laser_screw_breech", (p) -> new LaserScrewBreechBlock(p, CBCBigCannonMaterials.NETHERSTEEL))
             .transform(strongCannonBlock(false)).transform(screwBreech("screw_breech/nethersteel_laser")).transform(CBCCfgStress.setImpact(40.0F)).loot(CBCBuilderTransformers.nethersteelScrapLoot(10)).register();
+
+    public static final BlockEntry<IonizerBlock> COPPER_IONIZER = REGISTRATE.block("copper_ionizer", IonizerBlock::new).defaultLang().initialProperties(() -> Blocks.COPPER_BLOCK).tag(BlockTags.MINEABLE_WITH_PICKAXE)
+            .defaultLoot().simpleItem().recipe((c, p) -> ShapedRecipeBuilder.shaped(RecipeCategory.MISC, c.get())
+                    .pattern("_|/")
+                    .pattern("=O=")
+                    .pattern("_|/")
+                    .define('_', AllItems.GOLDEN_SHEET).define('|', AllBlocks.FLUID_PIPE).define('/', AllItems.BRASS_SHEET).define('=', SimBlocks.REDSTONE_MAGNET).define('O', AllBlocks.FLUID_TANK)
+                    .unlockedBy("hasIngredient", RegistrateRecipeProvider.has(SimBlocks.REDSTONE_MAGNET.get())).save(p)).register();
+    public static final BlockEntry<IonizerBlock> PLATINUM_IONIZER = REGISTRATE.block("platinum_ionizer", IonizerBlock::new).defaultLang().initialProperties(PropulsionBlocks.PLATINUM_BLOCK::get).tag(BlockTags.MINEABLE_WITH_PICKAXE)
+            .defaultLoot().simpleItem().recipe((c, p) -> ShapedRecipeBuilder.shaped(RecipeCategory.MISC, c.get())
+                    .pattern("_|/")
+                    .pattern("=O=")
+                    .pattern("_|/")
+                    .define('_', PropulsionItems.PLATINUM_SHEET.get()).define('|', AllBlocks.FLUID_PIPE).define('/', AllItems.BRASS_SHEET).define('=', SimBlocks.REDSTONE_MAGNET).define('O', PropulsionBlocks.PLATINUM_FLUID_TANK)
+                    .unlockedBy("hasIngredient", RegistrateRecipeProvider.has(SimBlocks.REDSTONE_MAGNET.get())).save(p)).register();
 
     public static <T extends Block, P> NonNullUnaryOperator<BlockBuilder<T, P>> lightWave(String pathAndMaterial)
     {

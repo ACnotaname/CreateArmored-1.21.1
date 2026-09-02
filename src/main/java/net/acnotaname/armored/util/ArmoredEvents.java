@@ -1,12 +1,14 @@
 package net.acnotaname.armored.util;
 
 import net.acnotaname.armored.content.energies.laser.munitions.LaserBlock;
+import net.acnotaname.armored.content.energies.plasma.ionizer.IonizerBlockEntity;
 import net.acnotaname.armored.data.BlockGlassingTransformationHandler;
 import net.acnotaname.armored.index.ArmoredBlocks;
 import net.acnotaname.armored.index.ArmoredParticleTypes;
 import net.acnotaname.armored.network.ArmoredNetwork;
 import net.acnotaname.armored.network.ArmoredPacket;
 import net.neoforged.bus.api.IEventBus;
+import net.neoforged.neoforge.capabilities.RegisterCapabilitiesEvent;
 import net.neoforged.neoforge.client.event.RegisterColorHandlersEvent;
 import net.neoforged.neoforge.event.AddReloadListenerEvent;
 import net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent;
@@ -22,6 +24,7 @@ public class ArmoredEvents
         forgeEventBus.addListener(ArmoredEvents::onAddReloadListeners);
         modEventBus.addListener(ArmoredEvents::onRegisterPayloadHandlers);
         modEventBus.addListener(ArmoredEvents::onRegisterBlockColorHandlers);
+        modEventBus.addListener(ArmoredEvents::onRegisterCapabilities);
         modEventBus.addListener(ArmoredParticleTypes::registerFactories);
     }
 
@@ -39,5 +42,10 @@ public class ArmoredEvents
     public static void onRegisterBlockColorHandlers(RegisterColorHandlersEvent.Block event)
     {
         event.register((state, blockAndTintGetter, blockPos, index) -> state.getValue(LaserBlock.COLOR).getColor(), ArmoredBlocks.LASER_PROJECTILE.get(), ArmoredBlocks.LIGHT_WAVE_PROJECTILE.get());
+    }
+
+    public static void onRegisterCapabilities(RegisterCapabilitiesEvent event)
+    {
+        IonizerBlockEntity.registerCapabilities(event);
     }
 }

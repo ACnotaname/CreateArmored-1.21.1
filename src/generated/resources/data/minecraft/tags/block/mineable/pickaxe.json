@@ -25,6 +25,8 @@
     "armored:nethersteel_laser_chamber",
     "armored:built_up_nethersteel_laser_chamber",
     "armored:thick_nethersteel_laser_chamber",
-    "armored:nethersteel_laser_screw_breech"
+    "armored:nethersteel_laser_screw_breech",
+    "armored:copper_ionizer",
+    "armored:platinum_ionizer"
   ]
 }

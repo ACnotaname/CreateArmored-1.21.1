@@ -106,7 +106,7 @@ Example mod description.
     modId="createpropulsion"
     type="required"
     versionRange="${propulsion_version_range}"
-    ordering="NONE"
+    ordering="AFTER"
     side="BOTH"
 
 # Features are specific properties of the game environment, that you may want to declare you require. This example declares
