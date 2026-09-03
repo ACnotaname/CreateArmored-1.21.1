@@ -48,7 +48,7 @@ public class ArmoredBlocks
     public static final BlockEntry<LightWaveBlock> LIGHT_WAVE_PROJECTILE = REGISTRATE.block("light_wave_projectile", LightWaveBlock::new).transform(lightWave("light_wave")).register();
 
     public static final BlockEntry<FiberOpticsBlock> FIBER_OPTICS = REGISTRATE.block("fiber_optics", FiberOpticsBlock::new).defaultLang().initialProperties(() -> Blocks.GLASS).properties(BlockBehaviour.Properties::requiresCorrectToolForDrops)
-            .blockstate((c, p) -> BlockStateGen.axisBlock(c, p, (b) -> p.models().getExistingFile(ResourceLocation.fromNamespaceAndPath(CreateArmored.MODID, "block/fiber_optics"))))
+            .blockstate((c, p) -> BlockStateGen.axisBlock(c, p, (b) -> p.models().getExistingFile(CreateArmored.resource("block/fiber_optics"))))
             .tag(BlockTags.MINEABLE_WITH_PICKAXE).loot(RegistrateBlockLootTables::dropWhenSilkTouch).simpleItem().recipe((c, p) -> ShapedRecipeBuilder.shaped(RecipeCategory.MISC, c.get())
                     .pattern("|||")
                     .pattern("|0|")
@@ -133,15 +133,17 @@ public class ArmoredBlocks
     public static final BlockEntry<LaserScrewBreechBlock> NETHERSTEEL_LASER_SCREW_BREECH = REGISTRATE.block("nethersteel_laser_screw_breech", (p) -> new LaserScrewBreechBlock(p, CBCBigCannonMaterials.NETHERSTEEL))
             .transform(strongCannonBlock(false)).transform(screwBreech("screw_breech/nethersteel_laser")).transform(CBCCfgStress.setImpact(40.0F)).loot(CBCBuilderTransformers.nethersteelScrapLoot(10)).register();
 
-    public static final BlockEntry<IonizerBlock> COPPER_IONIZER = REGISTRATE.block("copper_ionizer", IonizerBlock::new).defaultLang().initialProperties(() -> Blocks.COPPER_BLOCK).tag(BlockTags.MINEABLE_WITH_PICKAXE)
-            .defaultLoot().simpleItem().recipe((c, p) -> ShapedRecipeBuilder.shaped(RecipeCategory.MISC, c.get())
+    public static final BlockEntry<IonizerBlock> COPPER_IONIZER = REGISTRATE.block("copper_ionizer", (p) -> new IonizerBlock(p, 1)).defaultLang().initialProperties(() -> Blocks.COPPER_BLOCK)
+            .blockstate((c, p) -> p.horizontalBlock(c.get(), p.models().getExistingFile(CreateArmored.resource("block/copper_ionizer"))))
+            .tag(BlockTags.MINEABLE_WITH_PICKAXE).defaultLoot().simpleItem().recipe((c, p) -> ShapedRecipeBuilder.shaped(RecipeCategory.MISC, c.get())
                     .pattern("_|/")
                     .pattern("=O=")
                     .pattern("_|/")
                     .define('_', AllItems.GOLDEN_SHEET).define('|', AllBlocks.FLUID_PIPE).define('/', AllItems.BRASS_SHEET).define('=', SimBlocks.REDSTONE_MAGNET).define('O', AllBlocks.FLUID_TANK)
                     .unlockedBy("hasIngredient", RegistrateRecipeProvider.has(SimBlocks.REDSTONE_MAGNET.get())).save(p)).register();
-    public static final BlockEntry<IonizerBlock> PLATINUM_IONIZER = REGISTRATE.block("platinum_ionizer", IonizerBlock::new).defaultLang().initialProperties(PropulsionBlocks.PLATINUM_BLOCK::get).tag(BlockTags.MINEABLE_WITH_PICKAXE)
-            .defaultLoot().simpleItem().recipe((c, p) -> ShapedRecipeBuilder.shaped(RecipeCategory.MISC, c.get())
+    public static final BlockEntry<IonizerBlock> PLATINUM_IONIZER = REGISTRATE.block("platinum_ionizer", (p) -> new IonizerBlock(p, 2)).defaultLang().initialProperties(PropulsionBlocks.PLATINUM_BLOCK::get)
+            .blockstate((c, p) -> p.horizontalBlock(c.get(), p.models().getExistingFile(CreateArmored.resource("block/platinum_ionizer"))))
+            .tag(BlockTags.MINEABLE_WITH_PICKAXE).defaultLoot().simpleItem().recipe((c, p) -> ShapedRecipeBuilder.shaped(RecipeCategory.MISC, c.get())
                     .pattern("_|/")
                     .pattern("=O=")
                     .pattern("_|/")

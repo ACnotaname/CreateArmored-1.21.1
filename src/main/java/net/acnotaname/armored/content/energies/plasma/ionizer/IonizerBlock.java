@@ -1,31 +1,60 @@
 package net.acnotaname.armored.content.energies.plasma.ionizer;
 
+import com.mojang.serialization.Codec;
+import com.mojang.serialization.MapCodec;
+import com.mojang.serialization.codecs.RecordCodecBuilder;
 import com.simibubi.create.AllShapes;
 import com.simibubi.create.content.equipment.wrench.IWrenchable;
 import com.simibubi.create.foundation.advancement.AdvancementBehaviour;
 import com.simibubi.create.foundation.block.IBE;
 import com.simibubi.create.foundation.blockEntity.ComparatorUtil;
+import com.simibubi.create.foundation.blockEntity.behaviour.BlockEntityBehaviour;
+import com.simibubi.create.foundation.blockEntity.behaviour.fluid.SmartFluidTankBehaviour;
+import com.simibubi.create.foundation.fluid.SmartFluidTank;
 import net.acnotaname.armored.index.ArmoredBlockEntities;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.HorizontalDirectionalBlock;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.VoxelShape;
+import org.jetbrains.annotations.Nullable;
 
-public class IonizerBlock extends Block implements IWrenchable, IBE<IonizerBlockEntity>
+public class IonizerBlock extends HorizontalDirectionalBlock implements IWrenchable, IBE<IonizerBlockEntity>
 {
-    //TODO Add rotation
-
     private static final VoxelShape SHAPE = new AllShapes.Builder(Block.box(1, 1, 1, 15, 15, 15)).add(2, 0, 2, 14, 16, 14).add(2, 2, 0, 14, 14, 16).build();
+    public static final MapCodec<IonizerBlock> CODEC = RecordCodecBuilder.mapCodec((i) -> i.group(propertiesCodec(), Codec.INT.fieldOf("capabilityMultiplier").forGetter((b) -> b.capabilityMultiplier)).apply(i, IonizerBlock::new));
+    public int capabilityMultiplier;
 
-    public IonizerBlock(Properties properties)
+    public IonizerBlock(Properties properties, int capabilityMultiplier)
     {
         super(properties);
+        this.capabilityMultiplier = capabilityMultiplier;
+    }
+
+    @Override
+    protected MapCodec<? extends HorizontalDirectionalBlock> codec()
+    {
+        return CODEC;
+    }
+
+    @Override
+    protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder)
+    {
+        builder.add(FACING);
+    }
+
+    @Override
+    public @Nullable BlockState getStateForPlacement(BlockPlaceContext context)
+    {
+        return this.defaultBlockState().setValue(FACING, context.getHorizontalDirection().getClockWise());
     }
 
     @Override
@@ -50,7 +79,13 @@ public class IonizerBlock extends Block implements IWrenchable, IBE<IonizerBlock
     @Override
     public int getAnalogOutputSignal(BlockState state, Level level, BlockPos pos)
     {
-        return ComparatorUtil.levelOfSmartFluidTank(level, pos);
+        SmartFluidTankBehaviour fluidBehaviour = BlockEntityBehaviour.get(level, pos, SmartFluidTankBehaviour.OUTPUT);
+        if(fluidBehaviour == null)
+        {
+            return 0;
+        }
+        SmartFluidTank primaryHandler = fluidBehaviour.getPrimaryHandler();
+        return ComparatorUtil.fractionToRedstoneLevel((double) primaryHandler.getFluid().getAmount() / primaryHandler.getCapacity());
     }
 
     @Override

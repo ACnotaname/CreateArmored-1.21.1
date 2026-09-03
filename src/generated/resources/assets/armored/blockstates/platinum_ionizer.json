@@ -1,7 +1,19 @@
 {
   "variants": {
-    "": {
+    "facing=east": {
+      "model": "armored:block/platinum_ionizer",
+      "y": 90
+    },
+    "facing=north": {
       "model": "armored:block/platinum_ionizer"
+    },
+    "facing=south": {
+      "model": "armored:block/platinum_ionizer",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "armored:block/platinum_ionizer",
+      "y": 270
     }
   }
 }

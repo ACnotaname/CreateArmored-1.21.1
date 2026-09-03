@@ -5,6 +5,7 @@ import com.simibubi.create.foundation.blockEntity.SmartBlockEntity;
 import com.simibubi.create.foundation.blockEntity.behaviour.BlockEntityBehaviour;
 import com.simibubi.create.foundation.blockEntity.behaviour.CenteredSideValueBoxTransform;
 import com.simibubi.create.foundation.blockEntity.behaviour.fluid.SmartFluidTankBehaviour;
+import com.simibubi.create.foundation.fluid.CombinedTankWrapper;
 import com.simibubi.create.foundation.recipe.RecipeFinder;
 import com.simibubi.create.foundation.recipe.trie.AbstractVariant;
 import com.simibubi.create.foundation.recipe.trie.RecipeTrie;
@@ -37,10 +38,6 @@ public class IonizerBlockEntity extends SmartBlockEntity implements IHaveGoggleI
 {
     private static final Object ionizingRecipesKey = new Object();
 
-    private int previousInput;
-    private int previousOutput;
-    private int previousBattery;
-
     FlowFilteringBehaviour filtering;
     SmartFluidTankBehaviour input;
     SmartFluidTankBehaviour output;
@@ -49,21 +46,21 @@ public class IonizerBlockEntity extends SmartBlockEntity implements IHaveGoggleI
     public IonizerBlockEntity(BlockEntityType<?> type, BlockPos pos, BlockState state)
     {
         super(type, pos, state);
-        battery = new EnergyStorage(1000, 10, 0);
+        battery = new EnergyStorage(1000, 10, 10);
     }
 
     public static void registerCapabilities(RegisterCapabilitiesEvent event)
     {
         event.registerBlockEntity(Capabilities.FluidHandler.BLOCK, ArmoredBlockEntities.IONIZER.get(), (b, d) ->
         {
+            if(d == null)
+            {
+                return new CombinedTankWrapper(b.input.getCapability(), b.output.getCapability());
+            }
             if(d == Direction.DOWN)
             {
                 return b.input.getCapability();
             }
-            return null;
-        });
-        event.registerBlockEntity(Capabilities.FluidHandler.BLOCK, ArmoredBlockEntities.IONIZER.get(), (b, d) ->
-        {
             if(d == Direction.UP)
             {
                 return b.output.getCapability();
@@ -72,8 +69,7 @@ public class IonizerBlockEntity extends SmartBlockEntity implements IHaveGoggleI
         });
         event.registerBlockEntity(Capabilities.EnergyStorage.BLOCK, ArmoredBlockEntities.IONIZER.get(), (b, d) ->
         {
-            //TODO Rotate d to placement direction
-            if(d == Direction.EAST.getClockWise())
+            if(d == b.getBlockState().getValue(IonizerBlock.FACING).getOpposite() || d == null)
             {
                 return b.battery;
             }
@@ -84,8 +80,7 @@ public class IonizerBlockEntity extends SmartBlockEntity implements IHaveGoggleI
     @Override
     public void addBehaviours(List<BlockEntityBehaviour> behaviours)
     {
-        //TODO Rotate ValueBox to placement direction
-        filtering = new FlowFilteringBehaviour(this, new CenteredSideValueBoxTransform(), 10);
+        filtering = new FlowFilteringBehaviour(this, new CenteredSideValueBoxTransform((b, d) -> Direction.Plane.HORIZONTAL.test(d) ? b.getValue(IonizerBlock.FACING)== d : false), 10);
         behaviours.add(filtering);
 
         input = new SmartFluidTankBehaviour(SmartFluidTankBehaviour.INPUT, this, 1, 1000, false);
@@ -112,10 +107,6 @@ public class IonizerBlockEntity extends SmartBlockEntity implements IHaveGoggleI
     public void tick()
     {
         super.tick();
-        if(previousInput != input.getPrimaryHandler().getFluidAmount() || previousOutput != output.getPrimaryHandler().getFluidAmount() || previousBattery != battery.getEnergyStored())
-        {
-            setChanged();
-        }
 
         FluidStack inputFluid = input.getPrimaryHandler().getFluid();
         if(isVirtual() || !level.isClientSide() && !inputFluid.isEmpty())
@@ -144,10 +135,6 @@ public class IonizerBlockEntity extends SmartBlockEntity implements IHaveGoggleI
             }
             notifyUpdate();
         }
-
-        previousInput = input.getPrimaryHandler().getFluidAmount();
-        previousOutput = output.getPrimaryHandler().getFluidAmount();
-        previousBattery = battery.getEnergyStored();
     }
 
     @Override

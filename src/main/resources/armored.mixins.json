@@ -1,0 +1,15 @@
+{
+  "required": true,
+  "minVersion": "0.8",
+  "package": "net.acnotaname.armored.mixin",
+  "plugin": "net.acnotaname.armored.mixin.ArmoredMixinPlugin",
+  "compatibilityLevel": "JAVA_21",
+  "mixins": [
+    "FluidTransportBehaviourMixin"
+  ],
+  "client": [
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}

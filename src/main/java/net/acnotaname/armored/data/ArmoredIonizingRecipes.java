@@ -14,5 +14,5 @@ public class ArmoredIonizingRecipes extends IonizingRecipeGen
         super(output, registries, CreateArmored.MODID);
     }
 
-    GeneratedRecipe TEST = create("test", b -> b.require(Fluids.WATER, 1).output(Fluids.LAVA, 1));
+    //GeneratedRecipe TEST = create("test", b -> b.require(Fluids.WATER, 1).output(Fluids.LAVA, 1));
 }
