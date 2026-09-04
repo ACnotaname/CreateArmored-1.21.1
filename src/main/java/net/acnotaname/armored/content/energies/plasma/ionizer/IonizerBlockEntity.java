@@ -18,6 +18,7 @@ import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.crafting.Recipe;
+import net.minecraft.world.item.crafting.RecipeHolder;
 import net.minecraft.world.item.crafting.RecipeInput;
 import net.minecraft.world.level.Explosion;
 import net.minecraft.world.level.block.entity.BlockEntityType;
@@ -37,16 +38,18 @@ import java.util.concurrent.ExecutionException;
 public class IonizerBlockEntity extends SmartBlockEntity implements IHaveGoggleInformation
 {
     private static final Object ionizingRecipesKey = new Object();
+    private int capabilityMultiplier;
 
     FlowFilteringBehaviour filtering;
     SmartFluidTankBehaviour input;
     SmartFluidTankBehaviour output;
     EnergyStorage battery;
 
+
     public IonizerBlockEntity(BlockEntityType<?> type, BlockPos pos, BlockState state)
     {
         super(type, pos, state);
-        battery = new EnergyStorage(1000, 10, 10);
+        battery = new EnergyStorage(1000, 10 * capabilityMultiplier);
     }
 
     public static void registerCapabilities(RegisterCapabilitiesEvent event)
@@ -80,11 +83,13 @@ public class IonizerBlockEntity extends SmartBlockEntity implements IHaveGoggleI
     @Override
     public void addBehaviours(List<BlockEntityBehaviour> behaviours)
     {
-        filtering = new FlowFilteringBehaviour(this, new CenteredSideValueBoxTransform((b, d) -> Direction.Plane.HORIZONTAL.test(d) ? b.getValue(IonizerBlock.FACING)== d : false), 10);
+        capabilityMultiplier = getBlockState().getBlock() instanceof IonizerBlock ionizerBlock ? ionizerBlock.getCapabilityMultiplier() : 1;
+
+        filtering = new FlowFilteringBehaviour(this, new CenteredSideValueBoxTransform((b, d) -> Direction.Plane.HORIZONTAL.test(d) ? b.getValue(IonizerBlock.FACING) == d : false), 10 * capabilityMultiplier);
         behaviours.add(filtering);
 
         input = new SmartFluidTankBehaviour(SmartFluidTankBehaviour.INPUT, this, 1, 1000, false);
-        output = new SmartFluidTankBehaviour(SmartFluidTankBehaviour.OUTPUT, this, 1, 3000, false);
+        output = new SmartFluidTankBehaviour(SmartFluidTankBehaviour.OUTPUT, this, 1, 4000 * capabilityMultiplier - 1000, false);
         behaviours.add(input);
         behaviours.add(output);
     }
@@ -116,15 +121,17 @@ public class IonizerBlockEntity extends SmartBlockEntity implements IHaveGoggleI
             {
                 RecipeTrie<?> trie = RecipeTrieFinder.get(ionizingRecipesKey, level, r -> r.value() instanceof IonizingRecipe);
                 Set<AbstractVariant> availableVariants = RecipeTrie.getVariants(null, input.getCapability());
-                recipe = trie.lookup(availableVariants).getFirst();
+                List<Recipe<?>> recipes = (List<Recipe<?>>) trie.lookup(availableVariants);
+                recipe = recipes.isEmpty() ? null : recipes.getFirst();
             }
             catch(ExecutionException e)
             {
-                recipe = RecipeFinder.get(ionizingRecipesKey, level, r -> r.value() instanceof IonizingRecipe).getFirst().value();
+                List<RecipeHolder<?>> recipes = RecipeFinder.get(ionizingRecipesKey, level, r -> r.value() instanceof IonizingRecipe);
+                recipe = recipes.isEmpty() ? null : recipes.getFirst().value();
             }
 
             int inputAmount = filtering.getAmount();
-            if((filtering.upTo || inputAmount <= inputFluid.getAmount()) && inputAmount <= battery.getEnergyStored())
+            if((filtering.upTo || inputAmount <= inputFluid.getAmount()) && inputAmount <= battery.getEnergyStored() && recipe != null)
             {
                 FluidStack recipeOutput = IonizingRecipe.apply((Recipe<RecipeInput>) recipe, input.getPrimaryHandler().drain(inputAmount, IFluidHandler.FluidAction.EXECUTE));
                 battery.extractEnergy(recipeOutput.getAmount(), false);

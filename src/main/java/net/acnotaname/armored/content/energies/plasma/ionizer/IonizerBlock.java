@@ -12,7 +12,9 @@ import com.simibubi.create.foundation.blockEntity.behaviour.BlockEntityBehaviour
 import com.simibubi.create.foundation.blockEntity.behaviour.fluid.SmartFluidTankBehaviour;
 import com.simibubi.create.foundation.fluid.SmartFluidTank;
 import net.acnotaname.armored.index.ArmoredBlockEntities;
+import net.createmod.catnip.math.VoxelShaper;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.context.BlockPlaceContext;
@@ -29,9 +31,9 @@ import org.jetbrains.annotations.Nullable;
 
 public class IonizerBlock extends HorizontalDirectionalBlock implements IWrenchable, IBE<IonizerBlockEntity>
 {
-    private static final VoxelShape SHAPE = new AllShapes.Builder(Block.box(1, 1, 1, 15, 15, 15)).add(2, 0, 2, 14, 16, 14).add(2, 2, 0, 14, 14, 16).build();
+    private static final VoxelShaper SHAPE = VoxelShaper.forHorizontal(new AllShapes.Builder(Block.box(1, 1, 1, 15, 15, 15)).add(2, 0, 2, 14, 16, 14).add(3.5, 3.5, 0, 12.5, 12.5, 16).build(), Direction.NORTH);
     public static final MapCodec<IonizerBlock> CODEC = RecordCodecBuilder.mapCodec((i) -> i.group(propertiesCodec(), Codec.INT.fieldOf("capabilityMultiplier").forGetter((b) -> b.capabilityMultiplier)).apply(i, IonizerBlock::new));
-    public int capabilityMultiplier;
+    private final int capabilityMultiplier;
 
     public IonizerBlock(Properties properties, int capabilityMultiplier)
     {
@@ -60,7 +62,7 @@ public class IonizerBlock extends HorizontalDirectionalBlock implements IWrencha
     @Override
     protected VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context)
     {
-        return SHAPE;
+        return SHAPE.get(state.getValue(FACING));
     }
 
     @Override
@@ -86,6 +88,11 @@ public class IonizerBlock extends HorizontalDirectionalBlock implements IWrencha
         }
         SmartFluidTank primaryHandler = fluidBehaviour.getPrimaryHandler();
         return ComparatorUtil.fractionToRedstoneLevel((double) primaryHandler.getFluid().getAmount() / primaryHandler.getCapacity());
+    }
+
+    public int getCapabilityMultiplier()
+    {
+        return capabilityMultiplier;
     }
 
     @Override

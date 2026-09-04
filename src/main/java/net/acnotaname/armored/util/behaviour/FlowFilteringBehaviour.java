@@ -6,7 +6,6 @@ import com.simibubi.create.foundation.blockEntity.behaviour.ValueSettingsBoard;
 import com.simibubi.create.foundation.blockEntity.behaviour.ValueSettingsFormatter;
 import com.simibubi.create.foundation.blockEntity.behaviour.filtering.FilteringBehaviour;
 import com.simibubi.create.foundation.utility.CreateLang;
-import net.minecraft.core.Direction;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.world.entity.player.Player;
@@ -45,8 +44,7 @@ public class FlowFilteringBehaviour extends FilteringBehaviour
     @Override
     public ValueSettingsBoard createBoard(Player player, BlockHitResult hitResult)
     {
-        int maxAmount = getMaxStackSize();
-        return new ValueSettingsBoard(Component.translatable("logistics.armored.filter.flow_rate"), maxAmount, 10, CreateLang.translatedOptions("logistics.filter", "up_to", "exactly"), new ValueSettingsFormatter(this::formatValue));
+        return new ValueSettingsBoard(Component.translatable("logistics.armored.filter.flow_rate"), maxFlowRate, 5, CreateLang.translatedOptions("logistics.filter", "up_to", "exactly"), new ValueSettingsFormatter(this::formatValue));
     }
 
     public MutableComponent formatValue(ValueSettings value)
