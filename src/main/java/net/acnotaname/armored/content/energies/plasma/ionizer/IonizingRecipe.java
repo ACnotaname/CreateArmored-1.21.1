@@ -24,13 +24,10 @@ public class IonizingRecipe extends StandardProcessingRecipe<RecipeInput>
             SizedFluidIngredient fluidIngredient = ionizingRecipe.fluidIngredients.getFirst();
             FluidStack fluidResult = ionizingRecipe.fluidResults.getFirst();
             output = new FluidStack(fluidResult.getFluid(), 0);
-            while(!input.isEmpty())
+            while(fluidIngredient.test(input))
             {
-                if(fluidIngredient.test(input))
-                {
-                    input.shrink(fluidIngredient.amount());
-                    output.grow(fluidResult.getAmount());
-                }
+                input.shrink(fluidIngredient.amount());
+                output.grow(fluidResult.getAmount());
             }
         }
         return output;

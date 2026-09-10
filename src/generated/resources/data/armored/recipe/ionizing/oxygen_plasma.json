@@ -1,0 +1,16 @@
+{
+  "type": "armored:ionizing",
+  "ingredients": [
+    {
+      "type": "neoforge:single",
+      "amount": 1,
+      "fluid": "createpropulsion:oxidizer"
+    }
+  ],
+  "results": [
+    {
+      "amount": 1,
+      "id": "armored:oxygen_plasma"
+    }
+  ]
+}

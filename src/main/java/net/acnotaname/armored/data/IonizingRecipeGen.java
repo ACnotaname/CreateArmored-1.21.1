@@ -1,7 +1,6 @@
 package net.acnotaname.armored.data;
 
 import com.simibubi.create.api.data.recipe.StandardProcessingRecipeGen;
-import com.simibubi.create.foundation.recipe.IRecipeTypeInfo;
 import net.acnotaname.armored.content.energies.plasma.ionizer.IonizingRecipe;
 import net.acnotaname.armored.index.ArmoredRecipeTypes;
 import net.minecraft.core.HolderLookup;
@@ -17,7 +16,7 @@ public abstract class IonizingRecipeGen extends StandardProcessingRecipeGen<Ioni
     }
 
     @Override
-    protected IRecipeTypeInfo getRecipeType()
+    protected ArmoredRecipeTypes getRecipeType()
     {
         return ArmoredRecipeTypes.IONIZING;
     }

@@ -14,7 +14,7 @@ public class ArmoredProcessingRecipeGen
 {
     protected static List<BaseRecipeProvider> GENERATORS = new ArrayList<>();
 
-    public static DataProvider registerAll(PackOutput output, CompletableFuture<HolderLookup.Provider> lookupProvider)
+    public static DataProvider register(PackOutput output, CompletableFuture<HolderLookup.Provider> lookupProvider)
     {
         GENERATORS.add(new ArmoredPolishingRecipes(output, lookupProvider));
         GENERATORS.add(new ArmoredMixingRecipes(output, lookupProvider));

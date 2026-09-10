@@ -17,6 +17,6 @@ public class ArmoredDatagen
         CompletableFuture<HolderLookup.Provider> lookupProvider = event.getLookupProvider();
         ExistingFileHelper existingFileHelper = event.getExistingFileHelper();
 
-        generator.addProvider(event.includeServer(), ArmoredProcessingRecipeGen.registerAll(output, lookupProvider));
+        generator.addProvider(event.includeServer(), ArmoredProcessingRecipeGen.register(output, lookupProvider));
     }
 }

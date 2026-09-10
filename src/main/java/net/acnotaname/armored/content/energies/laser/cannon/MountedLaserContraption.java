@@ -413,7 +413,7 @@ public class MountedLaserContraption extends AbstractMountedCannonContraption
         Vec3 plumePos = CBCCompatTransformers.transformVec3(level, spawnPos.subtract(vec), this.entity.position());
         propelCtx.smokeScale = Math.max(1.0F, propelCtx.smokeScale);
         LaserParticleData plumeParticle = new LaserParticleData(10, propelCtx.smokeScale, LaserBlock.LaserColor.byColor(projectile.getEntityData().get(LaserProjectile.COLOR)));
-        LaserParticleData blastEffect = new LaserParticleData(20, propelCtx.smokeScale /2 , LaserBlock.LaserColor.byColor(projectile.getEntityData().get(LaserProjectile.COLOR)));
+        LaserParticleData blastEffect = new LaserParticleData(20, propelCtx.smokeScale / 2 , LaserBlock.LaserColor.byColor(projectile.getEntityData().get(LaserProjectile.COLOR)));
         Packet<?> blastWavePacket = new ClientboundLevelParticlesPacket(blastEffect, true, plumePos.x, plumePos.y, plumePos.z, 0.0F, 0.0F, 0.0F, 1.0F, 0);
         double blastDistSqr = (double)(volume * volume * 256.0F) * 1.21;
         Vec3 plumeDir = CBCCompatTransformers.transformLocationNormal(level, this.entity.blockPosition(), vec);

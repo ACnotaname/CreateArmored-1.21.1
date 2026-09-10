@@ -48,6 +48,7 @@ public class CreateArmored
         ArmoredBlocks.register();
         ArmoredBlockEntities.register();
         ArmoredEntities.register();
+        ArmoredFluids.register();
         ArmoredCannonContraptions.register();
         ArmoredParticleTypes.register(modEventBus);
         ArmoredRecipeTypes.register(modEventBus);

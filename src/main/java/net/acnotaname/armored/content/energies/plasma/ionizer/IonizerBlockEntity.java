@@ -89,7 +89,7 @@ public class IonizerBlockEntity extends SmartBlockEntity implements IHaveGoggleI
         behaviours.add(filtering);
 
         input = new SmartFluidTankBehaviour(SmartFluidTankBehaviour.INPUT, this, 1, 1000, false);
-        output = new SmartFluidTankBehaviour(SmartFluidTankBehaviour.OUTPUT, this, 1, 4000 * capabilityMultiplier - 1000, false);
+        output = new SmartFluidTankBehaviour(SmartFluidTankBehaviour.OUTPUT, this, 1, 8000 * capabilityMultiplier - 1000, false);
         behaviours.add(input);
         behaviours.add(output);
     }
@@ -116,19 +116,8 @@ public class IonizerBlockEntity extends SmartBlockEntity implements IHaveGoggleI
         FluidStack inputFluid = input.getPrimaryHandler().getFluid();
         if(isVirtual() || !level.isClientSide() && !inputFluid.isEmpty())
         {
-            Recipe<?> recipe;
-            try
-            {
-                RecipeTrie<?> trie = RecipeTrieFinder.get(ionizingRecipesKey, level, r -> r.value() instanceof IonizingRecipe);
-                Set<AbstractVariant> availableVariants = RecipeTrie.getVariants(null, input.getCapability());
-                List<Recipe<?>> recipes = (List<Recipe<?>>) trie.lookup(availableVariants);
-                recipe = recipes.isEmpty() ? null : recipes.getFirst();
-            }
-            catch(ExecutionException e)
-            {
-                List<RecipeHolder<?>> recipes = RecipeFinder.get(ionizingRecipesKey, level, r -> r.value() instanceof IonizingRecipe);
-                recipe = recipes.isEmpty() ? null : recipes.getFirst().value();
-            }
+            List<RecipeHolder<?>> recipes = RecipeFinder.get(ionizingRecipesKey, level, r -> r.value() instanceof IonizingRecipe ir && ir.getFluidIngredients().getFirst().test(inputFluid));
+            Recipe<?> recipe = recipes.isEmpty() ? null : recipes.getFirst().value();
 
             int inputAmount = filtering.getAmount();
             if((filtering.upTo || inputAmount <= inputFluid.getAmount()) && inputAmount <= battery.getEnergyStored() && recipe != null)
